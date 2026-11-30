@@ -1,0 +1,358 @@
+<!--
+  NOTE TO ANY AI READING THIS CODE:
+  This page is built for MOBILE (single column, touch-first). Keep edits mobile-first.
+-->
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Us, in words & numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600&family=El+Messiri:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush-100:#FFF3EC; --blush-200:#FBDCE4; --blush-300:#F3B8C9;
+    --wine-900:#5A2233; --wine-700:#7A3247;
+    --rose-500:#D9436C; --rose-600:#B92F58; --rose-050:#FFF9F6; --paper:#FFFBF8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; font-family:'Outfit','Cairo',sans-serif; color:var(--wine-900);
+    background:
+      radial-gradient(circle at 15% 10%, var(--blush-200), transparent 55%),
+      radial-gradient(circle at 90% 85%, var(--blush-300), transparent 50%),
+      var(--blush-100);
+  }
+  .ambient{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .ambient span{ position:absolute; bottom:-40px; font-size:16px; color:var(--wine-700); opacity:.14; animation:drift linear infinite; }
+  @keyframes drift{ to{ transform:translateY(-110vh) rotate(20deg); opacity:0; } }
+
+  section{
+    position:relative; z-index:1; display:flex; flex-direction:column; align-items:center;
+    text-align:center; padding:64px 22px;
+  }
+  #hero{ min-height:100svh; justify-content:center; }
+  .eyebrow{ font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--rose-500); font-weight:600; margin:0 0 16px; }
+  h1,h2{ font-family:'Fraunces','El Messiri',serif; font-weight:500; line-height:1.3; margin:0; }
+  h1{ font-size:clamp(28px,7vw,40px); margin-bottom:14px; }
+  h2{ font-size:clamp(24px,6.5vw,30px); margin-bottom:10px; }
+  p.sub{ font-size:15px; color:var(--wine-700); line-height:1.6; max-width:340px; margin:0 auto; }
+  .ar{ font-family:'Cairo',sans-serif; direction:rtl; }
+  h2.ar,h1.ar{ font-family:'El Messiri','Cairo',serif; font-weight:600; }
+  .lead{ margin-bottom:26px; }
+
+  .top-nav{ position:fixed; top:calc(12px + env(safe-area-inset-top,0px)); left:12px; z-index:20; }
+  .btn{
+    display:inline-block; padding:8px 16px; border-radius:999px; font:600 12.5px 'Outfit',sans-serif;
+    background:var(--paper); color:var(--wine-700); border:1.5px solid var(--blush-300);
+    text-decoration:none; cursor:pointer;
+  }
+  .btn.solid{ background:var(--rose-500); color:var(--rose-050); border-color:var(--rose-500); padding:11px 22px; font-size:14px;
+    box-shadow:0 10px 22px -12px rgba(217,67,108,.7); }
+  .btn:active{ transform:scale(.96); }
+  .hero-links{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:28px; }
+  .heart-mark{
+    width:88px; height:88px; border-radius:50%; background:linear-gradient(160deg,var(--blush-300),var(--rose-500));
+    display:flex; align-items:center; justify-content:center; font-size:34px; color:var(--rose-050);
+    box-shadow:0 10px 26px -10px rgba(217,67,108,.55); margin:0 0 24px; animation:heartbeat 1.8s ease-in-out infinite;
+  }
+  @keyframes heartbeat{ 0%,100%{transform:scale(1);} 18%{transform:scale(1.1);} 32%{transform:scale(.97);} 45%{transform:scale(1.06);} 60%{transform:scale(1);} }
+
+  /* ---------- dictionary ---------- */
+  .dict{ width:100%; max-width:380px; display:flex; flex-direction:column; gap:12px; }
+  .d-card{
+    background:var(--paper); border:1.5px solid var(--blush-300); border-radius:18px; padding:16px 18px;
+    cursor:pointer; user-select:none; transition:border-color .2s, transform .15s; text-align:right;
+  }
+  .d-card:active{ transform:scale(.98); }
+  .d-card.open{ border-color:var(--rose-500); }
+  .d-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; direction:rtl; }
+  .d-word{ font-family:'El Messiri','Cairo',serif; font-weight:700; font-size:24px; color:var(--rose-500); }
+  .d-count{ font-size:11.5px; font-weight:600; letter-spacing:.04em; background:var(--blush-200); color:var(--wine-700);
+    padding:4px 11px; border-radius:999px; white-space:nowrap; direction:ltr; }
+  .d-mean{ font-family:'Cairo',sans-serif; direction:rtl; font-size:15px; line-height:1.7; margin-top:6px; color:var(--wine-900); }
+  .d-more{ display:none; margin-top:12px; padding-top:12px; border-top:1.5px dashed var(--blush-300); }
+  .d-card.open .d-more{ display:block; }
+  .d-ex{ font-family:'Cairo',sans-serif; direction:rtl; font-size:13.5px; color:var(--wine-700); line-height:1.7; margin:0 0 10px; }
+  .who{ direction:ltr; }
+  .split{ display:flex; height:8px; border-radius:99px; overflow:hidden; background:var(--blush-200); }
+  .split i{ display:block; height:100%; }
+  .split .m{ background:var(--wine-700); } .split .a{ background:var(--rose-500); }
+  .split-lbl{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--wine-700); margin-top:6px; direction:ltr; }
+  .since{ font-size:11.5px; color:var(--wine-700); opacity:.75; margin-top:8px; direction:ltr; text-align:left; }
+  .hint{ font-size:12px; color:var(--wine-700); opacity:.6; margin-top:16px; }
+
+  /* ---------- numbers ---------- */
+  .hero-num{
+    background:var(--paper); border:1.5px solid var(--blush-300); border-radius:22px; padding:26px 20px 22px;
+    width:100%; max-width:380px; box-shadow:0 20px 40px -26px rgba(90,34,51,.3);
+  }
+  .big{ font-family:'Fraunces',serif; font-weight:500; font-size:clamp(46px,14vw,60px); color:var(--rose-500); line-height:1; }
+  .big-lbl{ font-size:13px; color:var(--wine-700); margin-top:8px; }
+  .hero-num .split{ margin-top:20px; }
+  .grid{ width:100%; max-width:380px; display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .stat{ background:var(--paper); border:1.5px solid var(--blush-300); border-radius:18px; padding:16px 12px; }
+  .stat b{ display:block; font-family:'Fraunces',serif; font-weight:500; font-size:28px; color:var(--wine-900); line-height:1.1; }
+  .stat span{ display:block; font-size:12px; color:var(--wine-700); margin-top:6px; line-height:1.45; }
+  .stat.wide{ grid-column:1 / -1; }
+  .chart-card{ width:100%; max-width:380px; margin-top:12px; background:var(--paper); border:1.5px solid var(--blush-300); border-radius:18px; padding:18px 14px 14px; }
+  .chart-card h3{ margin:0 0 4px; font:600 13px 'Outfit',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--rose-500); }
+  .bars{ display:flex; align-items:flex-end; gap:3px; height:130px; margin-top:14px; }
+  .bars button{
+    flex:1; border:none; padding:0; border-radius:5px 5px 2px 2px; cursor:pointer;
+    background:linear-gradient(180deg,var(--rose-500),var(--blush-300)); min-height:3px;
+    transform-origin:bottom; transform:scaleY(0); transition:transform .8s cubic-bezier(.2,.8,.2,1), opacity .2s;
+  }
+  .bars.in button{ transform:scaleY(1); }
+  .bars button.peak{ background:linear-gradient(180deg,var(--wine-700),var(--rose-500)); }
+  .bars button.sel{ outline:2px solid var(--wine-900); outline-offset:1px; }
+  .axis{ display:flex; gap:3px; margin-top:6px; }
+  .axis span{ flex:1; font-size:9.5px; color:var(--wine-700); opacity:.7; text-align:center; }
+  .readout{ font-size:13px; color:var(--wine-900); margin-top:12px; min-height:20px; font-weight:500; }
+  .note-s{ font-size:11.5px; color:var(--wine-700); opacity:.6; margin-top:22px; max-width:320px; line-height:1.6; }
+
+  /* ---------- nicknames ---------- */
+  .nick{ width:100%; max-width:380px; display:flex; flex-direction:column; gap:14px; }
+  .n-card{ background:var(--paper); border:1.5px solid var(--blush-300); border-radius:20px; padding:20px 18px; }
+  .n-head{ display:flex; align-items:center; justify-content:space-between; direction:rtl; }
+  .n-name{ font-family:'El Messiri','Cairo',serif; font-weight:700; font-size:30px; color:var(--rose-500); }
+  .n-num{ font-family:'Fraunces',serif; font-size:34px; line-height:1; direction:ltr; }
+  .n-num small{ display:block; font:500 10.5px 'Outfit',sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--wine-700); text-align:right; margin-top:4px; }
+  .n-card .split{ margin-top:16px; }
+  .n-fact{ font-family:'Cairo',sans-serif; direction:rtl; font-size:13.5px; line-height:1.7; color:var(--wine-700); margin:12px 0 0; text-align:right; }
+
+  footer{ position:relative; z-index:1; padding:20px 22px calc(60px + env(safe-area-inset-bottom,0px)); text-align:center; }
+  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .6s, transform .6s; }
+  .reveal.in{ opacity:1; transform:none; }
+</style>
+</head>
+<body>
+<div class="ambient" id="ambient"></div>
+<div class="top-nav" style="display:flex;gap:8px;flex-wrap:wrap">
+  <a class="btn" href="index.html">← Our Story</a>
+  <a class="btn" href="birthday.html">Birthday 🎂 →</a>
+</div>
+<!-- ===== hero ===== -->
+<section id="hero">
+  <p class="eyebrow">us, in words &amp; numbers</p>
+  <div class="heart-mark">♥</div>
+  <h1 class="ar">قاموسنا وأرقامنا</h1>
+  <p class="sub" id="heroSub"></p>
+  <div class="hero-links">
+    <a class="btn" href="#dict-sec">قاموسنا</a>
+    <a class="btn" href="#nums-sec">سنتنا بالأرقام</a>
+    <a class="btn" href="#nick-sec">أسماء الدلع</a>
+  </div>
+</section>
+
+<!-- ===== dictionary ===== -->
+<section id="dict-sec">
+  <p class="eyebrow">our own language</p>
+  <h2 class="ar">قاموسنا</h2>
+  <p class="sub ar lead">. دوسي على أي كلمة.</p>
+  <div class="dict" id="dict"></div>
+  <p class="hint">الأرقام = كام مرة اتقالت في الشات</p>
+</section>
+
+<!-- ===== numbers ===== -->
+<section id="nums-sec">
+  <p class="eyebrow">our year so far</p>
+  <h2 class="ar">سنتنا بالأرقام</h2>
+  <p class="sub ar lead" id="numsSub"></p>
+
+  <div class="hero-num reveal">
+    <div class="big" data-count="126195">0</div>
+    <div class="big-lbl ar">رسالة بينا من أول يوم</div>
+    <div class="split"><i class="m" id="splitM"></i><i class="a" id="splitA"></i></div>
+    <div class="split-lbl"><span id="lblM"></span><span id="lblA"></span></div>
+  </div>
+
+  <div class="grid" id="statGrid"></div>
+
+  <div class="chart-card reveal">
+    <h3>Messages per month</h3>
+    <div class="bars" id="monthBars"></div>
+    <div class="axis" id="monthAxis"></div>
+    <div class="readout" id="monthRead">دوسي على أي عمود</div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>Messages by hour</h3>
+    <div class="bars" id="hourBars"></div>
+    <div class="axis" id="hourAxis"></div>
+    <div class="readout" id="hourRead">دوسي على أي عمود</div>
+  </div>
+
+  <p class="note-s" id="noteS"></p>
+</section>
+
+<!-- ===== nicknames ===== -->
+<section id="nick-sec">
+  <p class="eyebrow">what we call each other</p>
+  <h2 class="ar">أسماء الدلع</h2>
+  <p class="sub ar lead">كل اسم اتقال كام مرة، ومين قاله أكتر.</p>
+  <div class="nick" id="nick"></div>
+</section>
+
+<footer>
+  <p class="sub" style="margin-bottom:16px">made with ♥ for Alia</p>
+  <a class="btn" href="index.html">← Back to Our Story</a>
+</footer>
+
+<script>
+  /* ============================================================
+     CONFIG — all the content lives here. Edit freely.
+     Numbers come from the chat up to 29 Nov 2026.
+     ============================================================ */
+  const CONFIG = {
+    him: "Malek", her: "Alia",
+    firstMessage: "2025-01-27T16:05:00",
+    asOf: "29 Nov 2026",
+    heroSub: "الكلمات اللي بنقولها والأرقام اللي ورا كل ده.",
+
+    totals: { all: 126195, him: 67835, her: 58360 },
+
+    stats: [
+      { n: 451552, label: "كلمة اتكتبت بينا", note: "يعني أكتر من 5 روايات كاملة" },
+      { n: 648, label: "يوم اتكلمنا فيه", note: "من أصل 671 يوم" },
+      { n: 79, label: "يوم ورا بعض من غير ولا يوم فاصل", note: "من 15 Oct 2025 لـ 1 Jan 2026" },
+      { n: 1421, label: "رسالة في يوم واحد", note: "أكتر يوم: 26 Apr 2026" },
+      { n: 3396, label: "صورة وملف اتبعتوا", note: "" },
+      { n: 31, suffix: "%", label: "من رسايلنا بين 12 بالليل و5 الفجر", note: "بومتين" },
+      { n: 1191, label: "مرة اتقال \"بحبك\"", note: "وبعدها \"بعشقك\" 1,100 مرة" , wide: true }
+    ],
+
+    months: [
+      ["2025-01",10],["2025-02",2924],["2025-03",28],["2025-04",0],["2025-05",187],["2025-06",220],["2025-07",0],
+      ["2025-08",2438],["2025-09",6960],["2025-10",10835],["2025-11",12510],["2025-12",16932],
+      ["2026-01",16614],["2026-02",12051],["2026-03",8549],["2026-04",15915],["2026-05",14980],
+      ["2026-06",2620],["2026-07",2085],["2026-08",45],["2026-09",37],["2026-10",1],["2026-11",254]
+    ],
+    hours: [13164,10807,7293,4476,2824,1787,1268,790,445,668,1292,1643,2164,2377,4488,5245,4817,4278,4882,6242,8806,10009,12340,14090],
+
+    dict: [
+      { w: "باق", m: "رجعت. أو \"أنا رجعت من الدرس/المدرسة/الأكل\".", ex: "أول مرة: \"اي ام باق 👩🏻‍🦲\"", c: 1238, him: 885, her: 353, first: "17 Feb 2025" },
+      { w: "ويت", m: "استني ثانية. وكل واحد فينا بيقولها أول ما يبعد عن الموبايل.", ex: "", c: 880, him: 581, her: 299, first: "17 Feb 2025" },
+      { w: "يبني", m: "كلمتها هي. بتقولها وهي بتتعجب أو بتشرح حاجة أو بتتأمل في الحياة.", ex: "", c: 487, him: 6, her: 481, first: "29 Jan 2025" },
+      { w: "اوتيه / اوقيه / اوقيز", m: "okay بثلاث نسخ. هي: اوتيه. هو: اوقيه، وبعدين اتطور لـ اوقيز.", ex: "اوتيه 250 · اوقيه 191 · اوقيز 228", c: 669, him: 419, her: 250, first: "22 Jun 2025" },
+      { w: "صاص", m: "sus. أي حاجة مشبوهة أو غريبة أو شكلها مش مريح.", ex: "", c: 174, him: 131, her: 43, first: "17 Feb 2025" },
+      { w: "ناه", m: "لا بس بلطافة. \"ناه عادي\" يعني خلاص مفيش مشكلة.", ex: "الاتنين بيقولوها بالتساوي تقريبًا: 150 و151.", c: 301, him: 150, her: 151, first: "17 Feb 2025" },
+      { w: "بدمنك", m: "مدمن عليكي. أعلى مستوى من \"وحشتيني\".", ex: "", c: 244, him: 224, her: 20, first: "27 Sep 2025" },
+      { w: "بالهنا و الشفا", m: "بتتقال أول ما تقولي إنك بتاكلي. وبعدها \"لازم تاكلي كويس\".", ex: "", c: 120, him: 99, her: 21, first: "30 Aug 2025" },
+      { w: "خشي نامي", m: "يلا على السرير. الجملة اللي اتقالت قبل ما نناموا بساعتين.", ex: "", c: 156, him: 153, her: 3, first: "19 Feb 2025" },
+      { w: "انهردا", m: "النهاردة بس بطريقة مالك.", ex: "", c: 189, him: 189, her: 0, first: "19 Feb 2025" }
+        ],
+
+    nicks: [
+      { n: "لولو", c: 1095, him: 1069, her: 26, first: "4 Sep 2025", f: "اسم هو اللي أطلقه، وبقى أكتر اسم بيتقال بينا بفارق كبير." },
+      { n: "مزتي", c: 498, him: 480, her: 18, first: "29 Oct 2025", f: "اتقال أكتر من 400 مرة، ولسه بيتقال لحد آخر الشات." },
+      { n: "مياوتي", c: 15, him: 15, her: 0, first: "17 Feb 2025", f: "أول اسم دلع اتقال بينا. قليل في العدد، بس هو الأول وبالنسبة لي الأغلى." },
+      { n: "ملوكتي", c: 177, him: 2, her: 175, first: "18 Dec 2025", f: "اسمها هي لمالك. وكمان بتقوله بالاختصار \"لوكتي\" 275 مرة." }
+    ]
+  };
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => n.toLocaleString('en-US');
+  const pct = (a,b) => Math.round(a/(a+b)*100);
+
+  /* ambient hearts (same as the main page) */
+  for(let i=0;i<12;i++){
+    const s=document.createElement('span'); s.textContent='♥';
+    s.style.left=Math.random()*100+'vw'; s.style.fontSize=(12+Math.random()*14)+'px';
+    s.style.animationDuration=(10+Math.random()*8)+'s'; s.style.animationDelay=(Math.random()*10)+'s';
+    $('ambient').appendChild(s);
+  }
+  $('heroSub').textContent = CONFIG.heroSub;
+
+  /* split bar html */
+  function splitHTML(h, a){
+    const p = pct(h,a);
+    return `<div class="split"><i class="m" style="width:${p}%"></i><i class="a" style="width:${100-p}%"></i></div>
+            <div class="split-lbl"><span>${CONFIG.him} · ${fmt(h)}</span><span>${CONFIG.her} · ${fmt(a)}</span></div>`;
+  }
+
+  /* ---- dictionary ---- */
+  $('dict').innerHTML = CONFIG.dict.map(d => `
+    <div class="d-card">
+      <div class="d-top"><span class="d-word">${d.w}</span><span class="d-count">${fmt(d.c)}×</span></div>
+      <div class="d-mean">${d.m}</div>
+      <div class="d-more">
+        ${d.ex ? `<p class="d-ex">${d.ex}</p>` : ''}
+        <div class="who">${splitHTML(d.him, d.her)}</div>
+        <div class="since">first time: ${d.first}</div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.d-card').forEach(c => c.addEventListener('click', () => c.classList.toggle('open')));
+
+  /* ---- numbers ---- */
+  $('splitM').style.width = pct(CONFIG.totals.him, CONFIG.totals.her)+'%';
+  $('splitA').style.width = (100-pct(CONFIG.totals.him, CONFIG.totals.her))+'%';
+  $('lblM').textContent = `${CONFIG.him} · ${fmt(CONFIG.totals.him)}`;
+  $('lblA').textContent = `${CONFIG.her} · ${fmt(CONFIG.totals.her)}`;
+
+  $('statGrid').innerHTML = CONFIG.stats.map(s => `
+    <div class="stat reveal ${s.wide?'wide':''}">
+      <b><span data-count="${s.n}">0</span>${s.suffix||''}</b>
+      <span class="ar" style="text-align:center">${s.label}${s.note?`<br><span style="opacity:.7;display:inline">${s.note}</span>`:''}</span>
+    </div>`).join('');
+
+  function days(){ return Math.floor((Date.now() - new Date(CONFIG.firstMessage)) / 864e5); }
+  $('numsSub').textContent = `من أول رسالة في 27 Jan 2025 لحد دلوقتي عدّى ${fmt(days())} يوم.`;
+  $('noteS').textContent = `الأرقام من الشات لحد ${CONFIG.asOf}. وده من غير المكالمات والفويسات.`;
+
+  const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function bars(elId, axisId, readId, data, label, axisLabel){
+    const el=$(elId), max=Math.max(...data.map(d=>d.v)), peak=data.findIndex(d=>d.v===max);
+    el.innerHTML = data.map((d,i)=>`<button type="button" aria-label="${label(d)}" class="${i===peak?'peak':''}" style="height:${Math.max(2,d.v/max*100)}%"></button>`).join('');
+    $(axisId).innerHTML = data.map((d,i)=>`<span>${axisLabel(d,i)}</span>`).join('');
+    el.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{
+      el.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+      $(readId).textContent = label(data[i]);
+    }));
+  }
+  bars('monthBars','monthAxis','monthRead',
+    CONFIG.months.map(([k,v])=>({k,v})),
+    d => { const [y,m]=d.k.split('-'); return `${MN[+m-1]} ${y} — ${fmt(d.v)} رسالة`; },
+    d => MN[+d.k.split('-')[1]-1][0]);
+  const hl = h => (h%12||12)+(h<12?'a':'p');
+  bars('hourBars','hourAxis','hourRead',
+    CONFIG.hours.map((v,h)=>({h,v})),
+    d => `${hl(d.h)} — ${fmt(d.v)} رسالة`,
+    d => d.h%6===0 ? hl(d.h) : '');
+
+  /* ---- nicknames ---- */
+  $('nick').innerHTML = CONFIG.nicks.map(n => `
+    <div class="n-card reveal">
+      <div class="n-head">
+        <span class="n-name">${n.n}</span>
+        <span class="n-num"><span data-count="${n.c}">0</span><small>times</small></span>
+      </div>
+      ${splitHTML(n.him, n.her)}
+      <p class="n-fact">${n.f}</p>
+      <div class="since">first time: ${n.first}</div>
+    </div>`).join('');
+
+  /* ---- reveal + count-up ---- */
+  function countUp(el){
+    const to=+el.dataset.count, t0=performance.now(), dur=1400;
+    (function step(t){
+      const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+      el.textContent=fmt(Math.round(to*e));
+      if(p<1) requestAnimationFrame(step);
+    })(t0);
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(countUp);
+    if(e.target.matches('[data-count]')) countUp(e.target);
+    const b=e.target.querySelector('.bars'); if(b) b.classList.add('in');
+    io.unobserve(e.target);
+  }), {threshold:.25});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
