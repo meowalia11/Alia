@@ -186,6 +186,97 @@
     .lb.open{ animation:none; }
     .polaroid.skel .frame{ animation:none; }
   }
+
+  /* ============================================================
+     FX — extra animations (added)
+     Everything that starts hidden is gated behind .fx-js (set by JS),
+     so the page still works if scripts fail.
+     ============================================================ */
+
+  /* page transition: soft fade in on load, fade out when leaving */
+  body{ animation:fxPageIn .5s ease backwards; }
+  @keyframes fxPageIn{ from{ opacity:0; } }
+  body.fx-leaving{ opacity:0; transition:opacity .28s ease; pointer-events:none; }
+
+  /* background: slow drifting blobs (with scroll parallax) + twinkling sparkles */
+  .fx-bg{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+  .fx-blob{
+    position:absolute; width:72vmax; height:72vmax; border-radius:50%;
+    background:radial-gradient(circle, var(--rose-500) 0%, transparent 66%);
+    opacity:.10; will-change:transform;
+  }
+  .fx-blob i{ position:absolute; inset:0; border-radius:50%; background:inherit; animation:fxBlobDrift 22s ease-in-out infinite alternate; }
+  .fx-blob.b1{ left:-30vmax; top:-24vmax; }
+  .fx-blob.b2{ right:-34vmax; top:42vh; opacity:.08; }
+  .fx-blob.b2 i{ animation-duration:28s; animation-direction:alternate-reverse; }
+  .fx-blob.b3{ left:-20vmax; bottom:-40vmax; opacity:.07; }
+  .fx-blob.b3 i{ animation-duration:34s; }
+  @keyframes fxBlobDrift{ from{ transform:translate(0,0) scale(1); } to{ transform:translate(7vmax,5vmax) scale(1.12); } }
+  .fx-spark{
+    position:absolute; color:var(--rose-500); opacity:0; line-height:1;
+    animation:fxTwinkle 3s ease-in-out infinite;
+  }
+  @keyframes fxTwinkle{
+    0%,100%{ opacity:0; transform:scale(.3) rotate(0deg); }
+    50%{ opacity:.5; transform:scale(1) rotate(35deg); }
+  }
+
+  /* scroll reveal (class names are added/removed by JS) */
+  .fx-js .fx-pre{ opacity:0; }
+  .fx-in{ animation:fxRise .75s cubic-bezier(.2,.8,.2,1) var(--fx-d,0ms) both; }
+  @keyframes fxRise{
+    from{ opacity:0; transform:translateY(22px); }
+    to{ opacity:1; transform:none; }
+  }
+
+  /* hero: one orchestrated entrance on load (JS sets --i on each child) */
+  .fx-js .fx-hero > :not(.heart-mark):not(.fx-balloon){
+    animation:fxRise .9s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 120ms + 60ms) both;
+  }
+
+  /* flip-style number change */
+  .fx-flip{ animation:fxFlip .38s cubic-bezier(.2,.9,.3,1); }
+  @keyframes fxFlip{
+    0%{ opacity:0; transform:translateY(-45%) scaleY(.5); }
+    100%{ opacity:1; transform:none; }
+  }
+
+  /* typewriter caret */
+  .fx-typing > span:first-child::after{
+    content:''; display:inline-block; width:2px; height:1em; margin:0 2px;
+    vertical-align:-.15em; background:currentColor; animation:fxCaret .8s steps(1) infinite;
+  }
+  @keyframes fxCaret{ 50%{ opacity:0; } }
+
+  /* confetti layer */
+  .fx-confetti{ position:fixed; inset:0; z-index:90; pointer-events:none; overflow:hidden; }
+  .fx-confetti i{ position:absolute; left:0; top:0; display:block; will-change:transform,opacity; }
+
+  /* finger trail */
+  .fx-trail{ position:fixed; z-index:55; pointer-events:none; color:var(--rose-500); line-height:1; margin:-8px 0 0 -8px; }
+
+  @media (prefers-reduced-motion: reduce){
+    body{ animation:none; }
+    body.fx-leaving{ transition:none; }
+    .fx-blob i, .fx-spark{ animation:none; }
+    .fx-spark{ opacity:.25; }
+    .fx-js .fx-pre{ opacity:1; }
+    .fx-in, .fx-js .fx-hero > *, .fx-flip{ animation:none !important; }
+  }
+
+  /* ---- photos: polaroids swing in, squiggle draws itself, lightbox slowly zooms ---- */
+  .polaroid.fx-in{ animation:fxHang .9s cubic-bezier(.2,.9,.3,1.15) var(--fx-d,0ms) both; }
+  @keyframes fxHang{
+    from{ opacity:0; transform:translateY(28px) rotate(calc(var(--tilt) * -3)) scale(.94); }
+    to{ opacity:1; transform:rotate(var(--tilt)); }
+  }
+  .fx-js .squig path{ stroke-dasharray:150; stroke-dashoffset:150; animation:fxDraw 1.3s ease .55s forwards; }
+  @keyframes fxDraw{ to{ stroke-dashoffset:0; } }
+  .lb-frame{ display:block; width:fit-content; max-width:100%; margin:0 auto; overflow:hidden; border-radius:2px; line-height:0; }
+  @media (prefers-reduced-motion: reduce){
+    .polaroid.fx-in{ animation:none; }
+    .fx-js .squig path{ animation:none; stroke-dashoffset:0; }
+  }
 </style>
 </head>
 <body>
@@ -216,7 +307,7 @@
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <button class="lb-btn lb-close" id="lbClose" aria-label="Close">✕</button>
   <figure class="lb-card" id="lbCard" style="margin:0">
-    <img class="lb-img" id="lbImg" src="" alt="">
+    <div class="lb-frame"><img class="lb-img" id="lbImg" src="" alt=""></div>
     <figcaption class="lb-cap" id="lbCap"></figcaption>
   </figure>
   <div class="lb-nav" id="lbNav">
@@ -225,6 +316,205 @@
     <button class="lb-btn" id="lbNext" aria-label="Next photo">›</button>
   </div>
 </div>
+
+<script>
+/* ============================================================
+   FX — extra animations (added). Safe to delete this whole block.
+   ============================================================ */
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FX = window.FX = { reduce };
+  document.documentElement.classList.add('fx-js');
+
+  /* ---- haptics (Android only; iOS ignores it) ---- */
+  FX.buzz = p => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
+
+  /* ---- page transitions between the 4 pages ---- */
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if(!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    const href = a.getAttribute('href') || '';
+    if(href.startsWith('#') || a.target === '_blank') return;
+    if(a.host !== location.host) return;
+    if(!/\.html?([?#].*)?$/.test(href)) return;
+    e.preventDefault();
+    document.body.classList.add('fx-leaving');
+    setTimeout(() => { location.href = a.href; }, reduce ? 0 : 280);
+  });
+  addEventListener('pageshow', e => { if(e.persisted) document.body.classList.remove('fx-leaving'); });
+
+  /* ---- background: parallax blobs + twinkling sparkles ---- */
+  const bg = document.createElement('div');
+  bg.className = 'fx-bg';
+  bg.setAttribute('aria-hidden', 'true');
+  bg.innerHTML = '<div class="fx-blob b1"><i></i></div><div class="fx-blob b2"><i></i></div><div class="fx-blob b3"><i></i></div>';
+  const glyphs = ['✦', '✧', '♥', '✦'];
+  for(let i = 0; i < 14; i++){
+    const s = document.createElement('span');
+    s.className = 'fx-spark';
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = (4 + Math.random() * 92) + 'vw';
+    s.style.top = (4 + Math.random() * 92) + 'vh';
+    s.style.fontSize = (8 + Math.random() * 10) + 'px';
+    s.style.animationDuration = (2.4 + Math.random() * 2.6) + 's';
+    s.style.animationDelay = (-Math.random() * 5) + 's';
+    bg.appendChild(s);
+  }
+  document.body.prepend(bg);
+  if(!reduce){
+    const blobs = [...bg.querySelectorAll('.fx-blob')];
+    const speeds = [-0.10, -0.16, -0.06];
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      blobs.forEach((b, i) => { b.style.transform = `translate3d(0,${(y * speeds[i]).toFixed(1)}px,0)`; });
+    };
+    addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
+  }
+
+  /* ---- scroll reveal (stagger per section) ---- */
+  FX.reveal = (els, opts) => {
+    const o = Object.assign({ stagger:70, group:6, anim:'fxRise' }, opts);
+    const list = [...els];
+    if(reduce || !('IntersectionObserver' in window)) return;
+    const counts = new Map();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if(!en.isIntersecting) return;
+        const el = en.target;
+        io.unobserve(el);
+        el.style.setProperty('--fx-d', ((+el.dataset.fxi || 0) % o.group) * o.stagger + 'ms');
+        el.classList.add('fx-in');
+        el.addEventListener('animationend', ev => {
+          if(ev.target !== el || ev.animationName !== o.anim) return;
+          el.classList.remove('fx-pre', 'fx-in');
+          el.style.removeProperty('--fx-d');
+        });
+      });
+    }, { threshold:.12, rootMargin:'0px 0px -6% 0px' });
+    list.forEach(el => {
+      const key = el.closest('section') || document.body;
+      const n = counts.get(key) || 0;
+      counts.set(key, n + 1);
+      el.dataset.fxi = n;
+      el.classList.add('fx-pre');
+      io.observe(el);
+    });
+  };
+
+  /* ---- hero entrance ---- */
+  FX.hero = sec => {
+    if(!sec) return;
+    sec.classList.add('fx-hero');
+    [...sec.children].forEach((c, i) => c.style.setProperty('--i', i));
+  };
+
+  /* ---- typewriter (layout stays stable: the untyped rest is invisible) ---- */
+  FX.type = (el, text, opts) => {
+    const o = Object.assign({ speed:26, onDone:null }, opts);
+    if(reduce){ el.textContent = text; if(o.onDone) o.onDone(); return { skip(){} }; }
+    const chars = Array.from(text);
+    const typed = document.createElement('span');
+    const rest = document.createElement('span');
+    rest.style.visibility = 'hidden';
+    rest.textContent = text;
+    el.textContent = '';
+    el.append(typed, rest);
+    el.classList.add('fx-typing');
+    let i = 0, done = false;
+    const speed = chars.length > 280 ? Math.min(o.speed, 12) : o.speed;
+    const finish = () => {
+      if(done) return;
+      done = true;
+      clearInterval(timer);
+      el.removeEventListener('click', finish);
+      el.classList.remove('fx-typing');
+      el.textContent = text;
+      if(o.onDone) o.onDone();
+    };
+    const timer = setInterval(() => {
+      i++;
+      typed.textContent = chars.slice(0, i).join('');
+      rest.textContent = chars.slice(i).join('');
+      if(i >= chars.length) finish();
+    }, speed);
+    el.addEventListener('click', finish);   // tap the text to skip
+    return { skip:finish };
+  };
+
+  /* ---- number flip ---- */
+  FX.flip = el => {
+    if(reduce) return;
+    el.classList.remove('fx-flip');
+    void el.offsetWidth;
+    el.classList.add('fx-flip');
+  };
+
+  /* ---- confetti ---- */
+  const COLORS = ['#D9436C', '#F3B8C9', '#FBDCE4', '#F6D9A8', '#7A3247', '#FFD166', '#FF8FAB'];
+  FX.confetti = (count, origin) => {
+    if(reduce) return;
+    const n = Math.min(count || 70, 90);
+    const layer = document.createElement('div');
+    layer.className = 'fx-confetti';
+    document.body.appendChild(layer);
+    const ox = origin ? origin.x : innerWidth / 2;
+    const oy = origin ? origin.y : innerHeight * 0.62;
+    let longest = 0;
+    for(let i = 0; i < n; i++){
+      const p = document.createElement('i');
+      const kind = i % 3;
+      const size = 6 + Math.random() * 7;
+      p.style.width = size + 'px';
+      p.style.height = (kind === 1 ? size : size * 1.6) + 'px';
+      p.style.background = COLORS[i % COLORS.length];
+      p.style.borderRadius = kind === 1 ? '50%' : '2px';
+      layer.appendChild(p);
+      const ang = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.05;
+      const force = 120 + Math.random() * 260;
+      const dx = Math.cos(ang) * force, up = Math.sin(ang) * force;
+      const fall = innerHeight * .55 + Math.random() * innerHeight * .4;
+      const rot = (Math.random() - .5) * 900;
+      const dur = 1700 + Math.random() * 1500;
+      longest = Math.max(longest, dur);
+      p.animate([
+        { transform:`translate(${ox}px,${oy}px) rotate(0deg)`, opacity:1 },
+        { transform:`translate(${ox + dx}px,${oy + up}px) rotate(${rot / 2}deg)`, opacity:1, offset:.35, easing:'cubic-bezier(.4,0,.9,.6)' },
+        { transform:`translate(${ox + dx * 1.3}px,${oy + up + fall}px) rotate(${rot}deg)`, opacity:0 }
+      ], { duration:dur, easing:'cubic-bezier(.2,.7,.4,1)', fill:'forwards' });
+    }
+    setTimeout(() => layer.remove(), longest + 100);
+  };
+
+  /* ---- hearts that follow your finger ---- */
+  if(!reduce){
+    const trailGlyphs = ['♥', '♥', '✦', '♡'];
+    let last = 0, alive = 0;
+    addEventListener('touchmove', e => {
+      const now = performance.now();
+      if(now - last < 85 || alive > 22) return;
+      last = now;
+      const t = e.touches[0];
+      if(!t) return;
+      const h = document.createElement('span');
+      h.className = 'fx-trail';
+      h.textContent = trailGlyphs[(Math.random() * trailGlyphs.length) | 0];
+      h.style.left = t.clientX + 'px';
+      h.style.top = t.clientY + 'px';
+      h.style.fontSize = (11 + Math.random() * 9) + 'px';
+      document.body.appendChild(h);
+      alive++;
+      const dx = (Math.random() - .5) * 46;
+      const a = h.animate([
+        { transform:'translate(0,0) scale(.6)', opacity:.9 },
+        { transform:`translate(${dx}px,-64px) scale(1.15)`, opacity:0 }
+      ], { duration:900 + Math.random() * 300, easing:'ease-out' });
+      a.onfinish = () => { h.remove(); alive--; };
+    }, { passive:true });
+  }
+})();
+</script>
 
 <script>
   /* ============================================================
@@ -579,6 +869,11 @@
     const p = visible[idx];
     lbImg.src = p.src; lbImg.alt = p.caption || '';
     lbCap.textContent = p.caption || '';
+    if(!reduceMotion){                                   // slow Ken Burns zoom
+      if(window._kb) window._kb.cancel();
+      window._kb = lbImg.animate([{ transform:'scale(1)' }, { transform:'scale(1.07)' }],
+                                 { duration:9000, easing:'ease-in-out', fill:'forwards' });
+    }
     lbMeta.textContent = [p.date, `${idx + 1} / ${visible.length}`].filter(Boolean).join('  ·  ');
     const multi = visible.length > 1;
     $('lbPrev').style.visibility = $('lbNext').style.visibility = multi ? 'visible' : 'hidden';
@@ -614,6 +909,24 @@
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && visible.length > 1) step(dx < 0 ? 1 : -1);
   }, { passive:true });
+</script>
+<script>
+/* FX: photos page wiring (added) */
+(function(){
+  FX.hero(document.querySelector('header'));
+
+  /* every time the wall is (re)built, swing the new polaroids in as they scroll into view */
+  const wallEl = document.getElementById('wall');
+  new MutationObserver(() => {
+    const fresh = Array.from(wallEl.querySelectorAll('.polaroid:not(.skel):not([data-fx])'));
+    if(!fresh.length) return;
+    fresh.forEach(c => { c.dataset.fx = '1'; });
+    FX.reveal(fresh, { anim:'fxHang', stagger:70, group:6 });
+  }).observe(wallEl, { childList:true });
+
+  wallEl.addEventListener('click', e => { if(e.target.closest('.polaroid')) FX.buzz(10); });
+  document.getElementById('chips').addEventListener('click', e => { if(e.target.closest('.chip')) FX.buzz(8); });
+})();
 </script>
 </body>
 </html>
