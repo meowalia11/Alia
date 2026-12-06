@@ -17,17 +17,20 @@
     --blush-100:#FFF3EC; --blush-200:#FBDCE4; --blush-300:#F3B8C9;
     --wine-900:#5A2233; --wine-700:#7A3247;
     --rose-500:#D9436C; --rose-600:#B92F58; --rose-050:#FFF9F6; --paper:#FFFBF8;
+    --kraft:246,217,168;               /* masking-tape yellow, same as the cookie on the main page */
+    --hand:'Caveat','Cairo',cursive;
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html{ scroll-behavior:smooth; }
   body{
     margin:0; font-family:'Outfit','Cairo',sans-serif; color:var(--wine-900);
+    min-height:100svh;
     background:
-      radial-gradient(circle at 15% 10%, var(--blush-200), transparent 55%),
-      radial-gradient(circle at 90% 85%, var(--blush-300), transparent 50%),
+      radial-gradient(rgba(122,50,71,.10) 1px, transparent 1.6px) 0 0/22px 22px,
+      radial-gradient(circle at 15% 8%, var(--blush-200), transparent 55%),
+      radial-gradient(circle at 90% 90%, var(--blush-300), transparent 50%),
       var(--blush-100);
     background-attachment:fixed;
-    min-height:100svh;
   }
   a:focus-visible, button:focus-visible{ outline:2.5px solid var(--rose-500); outline-offset:3px; }
 
@@ -38,105 +41,150 @@
   }
   .btn:active{ transform:scale(.96); }
 
+  /* ---------- top ---------- */
   .nav{
     display:flex; flex-wrap:wrap; gap:8px;
     padding:calc(12px + env(safe-area-inset-top,0px)) 12px 0;
   }
-  header{ text-align:center; padding:34px 22px 22px; }
+  header{ text-align:center; padding:38px 22px 18px; }
   h1{
-    font-family:'Fraunces','Cairo',serif; font-weight:500;
-    font-size:clamp(30px,8vw,42px); line-height:1.2; margin:0 0 10px;
+    font-family:'Fraunces','Cairo',serif; font-weight:500; font-style:italic;
+    font-size:clamp(38px,11vw,54px); line-height:1.1; margin:0; letter-spacing:-.01em;
   }
-  .count{ font-size:14px; color:var(--wine-700); margin:0; }
+  .squig{ display:block; margin:10px auto 8px; color:var(--rose-500); }
+  .count{ font:700 22px var(--hand); color:var(--wine-700); margin:0; }
 
+  /* ---------- album chips ---------- */
   .chips{
     position:sticky; top:0; z-index:10;
     display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;
-    padding:12px 16px;
-    background:linear-gradient(to bottom, var(--blush-100) 70%, rgba(255,243,236,0));
+    padding:10px 16px calc(10px + 2px);
+    background:rgba(255,243,236,.82);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(243,184,201,.55);
   }
   .chips::-webkit-scrollbar{ display:none; }
+  .chip:first-child{ margin-left:auto; } .chip:last-child{ margin-right:auto; }
   .chip{
     flex:0 0 auto; padding:8px 16px; border-radius:999px;
     font:500 13.5px 'Outfit','Cairo',sans-serif; cursor:pointer;
     background:var(--paper); color:var(--wine-700); border:1.5px solid var(--blush-300);
+    transition:background .2s, color .2s, border-color .2s;
   }
   .chip[aria-pressed="true"]{ background:var(--rose-500); border-color:var(--rose-500); color:var(--rose-050); }
-  .chip small{ opacity:.7; margin-left:4px; font-size:12px; }
+  .chip small{ opacity:.7; margin-left:5px; font-size:12px; }
 
+  /* ---------- polaroid wall ---------- */
   .wall{
-    column-count:2; column-gap:14px;
-    max-width:560px; margin:0 auto; padding:14px 14px 40px;
+    column-count:2; column-gap:16px;
+    max-width:560px; margin:0 auto; padding:26px 16px 36px;
   }
   .polaroid{
+    --tilt:0deg;
     break-inside:avoid; display:block; width:100%;
-    margin:0 0 18px; padding:8px 8px 10px;
-    background:var(--paper); border:0; border-radius:4px; text-align:left;
-    box-shadow:0 1px 2px rgba(90,34,51,.12), 0 12px 22px -14px rgba(90,34,51,.45);
-    transform:rotate(var(--tilt,0deg));
+    margin:0 0 24px; padding:9px 9px 13px;
+    background:linear-gradient(#FFFDFB, var(--paper));
+    border:0; border-radius:3px; text-align:left;
+    box-shadow:0 1px 1px rgba(90,34,51,.10), 0 2px 4px rgba(90,34,51,.06), 0 16px 26px -16px rgba(90,34,51,.5);
+    transform:rotate(var(--tilt));
     cursor:pointer; position:relative; font:inherit; color:inherit;
     transition:transform .2s ease;
   }
-  .polaroid:nth-child(4n+1){ --tilt:-1.6deg; }
-  .polaroid:nth-child(4n+2){ --tilt:1.2deg; }
-  .polaroid:nth-child(4n+3){ --tilt:.8deg; }
-  .polaroid:nth-child(4n+4){ --tilt:-1deg; }
-  .polaroid:active{ transform:rotate(0) scale(.98); }
+  .polaroid:nth-child(5n+1){ --tilt:-1.8deg; }
+  .polaroid:nth-child(5n+2){ --tilt:1.3deg; }
+  .polaroid:nth-child(5n+3){ --tilt:.6deg; }
+  .polaroid:nth-child(5n+4){ --tilt:-.9deg; }
+  .polaroid:nth-child(5n+5){ --tilt:1.7deg; }
+  .polaroid:active{ transform:rotate(0) scale(.97); }
+
+  /* tape */
   .polaroid::before{
-    content:''; position:absolute; top:-9px; left:50%; width:46px; height:16px;
+    content:''; position:absolute; top:-10px; left:50%; width:52px; height:18px;
     transform:translateX(-50%) rotate(-3deg);
-    background:rgba(243,184,201,.72); border-radius:2px;
+    background:rgba(243,184,201,.78); border-radius:2px;
+    box-shadow:0 1px 2px rgba(90,34,51,.12);
   }
-  .polaroid:nth-child(even)::before{ transform:translateX(-50%) rotate(4deg); background:rgba(251,220,228,.85); }
-  .frame{ border-radius:2px; overflow:hidden; background:var(--blush-200); }
-  .frame img{ display:block; width:100%; height:auto; }
+  .polaroid:nth-child(3n+2)::before{ background:rgba(var(--kraft),.8); width:44px; transform:translateX(-50%) rotate(4deg); }
+  .polaroid:nth-child(3n+3)::before{ background:rgba(251,220,228,.92); width:58px; transform:translateX(-50%) rotate(-1deg); }
+
+  .frame{
+    border-radius:2px; overflow:hidden; background:var(--blush-200);
+    box-shadow:inset 0 0 0 1px rgba(90,34,51,.08);
+  }
+  .frame img{
+    display:block; width:100%; height:auto;
+    /* "developing" effect when the photo loads */
+    opacity:0; filter:sepia(.75) blur(6px) brightness(1.25);
+    transition:opacity .9s ease, filter 1.5s ease;
+  }
+  .frame img.developed{ opacity:1; filter:none; }
   .frame.missing{
-    aspect-ratio:4/5; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    aspect-ratio:4/5 !important; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:6px; padding:10px; text-align:center; color:var(--wine-700); font-size:11px; word-break:break-all;
   }
   .frame.missing b{ font-size:22px; color:var(--rose-500); font-weight:400; }
+
   .cap{
-    font-family:'Caveat','Cairo',cursive; font-weight:700; font-size:19px; line-height:1.15;
-    padding:9px 2px 0; color:var(--wine-900); unicode-bidi:plaintext;
+    font:700 20px/1.15 var(--hand);
+    padding:10px 3px 0; color:var(--wine-900); unicode-bidi:plaintext;
   }
-  .date{ font-size:11px; color:var(--wine-700); opacity:.7; padding:2px 2px 0; }
+  .date{ font:500 11.5px 'Outfit',sans-serif; color:var(--wine-700); opacity:.7; padding:3px 3px 0; }
 
-  .empty{ text-align:center; padding:40px 22px; color:var(--wine-700); font-size:14px; }
+  /* loading placeholders */
+  .polaroid.skel{ pointer-events:none; }
+  .polaroid.skel .frame{ aspect-ratio:4/5; animation:pulse 1.4s ease-in-out infinite; }
+  .polaroid.skel .cap{ height:18px; margin:12px 3px 2px; width:60%; border-radius:6px; background:var(--blush-200); padding:0; }
+  @keyframes pulse{ 50%{ opacity:.55; } }
 
-  footer{ text-align:center; padding:10px 22px calc(48px + env(safe-area-inset-bottom,0px)); }
-  footer p{ font-size:14px; color:var(--wine-700); margin:0 0 16px; }
+  .empty{ text-align:center; padding:30px 22px; font:700 22px var(--hand); color:var(--wine-700); }
+
+  footer{ text-align:center; padding:6px 22px calc(48px + env(safe-area-inset-bottom,0px)); }
+  footer p{ font:700 23px var(--hand); color:var(--wine-700); margin:0 0 16px; }
   footer .btn{ margin:4px; }
 
+  /* ---------- lightbox ---------- */
   .lb{
     position:fixed; inset:0; z-index:100; display:none; flex-direction:column;
-    align-items:center; justify-content:center; padding:24px 16px;
-    background:rgba(40,14,22,.92); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    align-items:center; justify-content:center; padding:56px 16px 28px;
+    background:rgba(40,14,22,.93); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
     touch-action:pan-y;
   }
   .lb.open{ display:flex; animation:lb-in .22s ease; }
   @keyframes lb-in{ from{ opacity:0; } to{ opacity:1; } }
-  .lb-img{
-    max-width:100%; max-height:68svh; object-fit:contain; border-radius:6px;
-    box-shadow:0 24px 60px -12px rgba(0,0,0,.6);
+  .lb-card{
+    position:relative; max-width:min(100%,440px);
+    background:var(--paper); padding:11px 11px 16px; border-radius:3px;
+    box-shadow:0 28px 60px -14px rgba(0,0,0,.65);
+    transform:rotate(-.6deg);
   }
+  .lb-card::before{
+    content:''; position:absolute; top:-11px; left:50%; width:62px; height:20px;
+    transform:translateX(-50%) rotate(2deg);
+    background:rgba(var(--kraft),.85); border-radius:2px;
+  }
+  .lb-img{ display:block; max-width:100%; max-height:62svh; border-radius:2px; margin:0 auto; }
   .lb-cap{
-    margin:16px 0 0; max-width:420px; text-align:center; color:var(--blush-100);
-    font-family:'Caveat','Cairo',cursive; font-weight:700; font-size:24px; line-height:1.2; unicode-bidi:plaintext;
+    margin:12px 4px 0; text-align:center; color:var(--wine-900);
+    font:700 25px/1.15 var(--hand); unicode-bidi:plaintext;
   }
-  .lb-meta{ margin-top:8px; font-size:12px; color:var(--blush-300); }
+  .lb-cap:empty{ display:none; }
+  .lb-nav{ display:flex; align-items:center; gap:22px; margin-top:18px; }
+  .lb-meta{ min-width:64px; text-align:center; font-size:13px; color:var(--blush-300); letter-spacing:.04em; }
   .lb-btn{
-    position:absolute; width:44px; height:44px; border-radius:50%; padding:0;
+    width:44px; height:44px; border-radius:50%; padding:0;
     background:rgba(255,255,255,.1); border:1.5px solid var(--blush-200); color:var(--blush-100);
-    font-size:18px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+    font-size:20px; display:flex; align-items:center; justify-content:center; cursor:pointer;
   }
   .lb-btn:active{ background:rgba(255,255,255,.25); }
-  .lb-close{ top:calc(14px + env(safe-area-inset-top,0px)); right:14px; }
-  .lb-prev, .lb-next{ top:50%; transform:translateY(-50%); }
-  .lb-prev{ left:8px; } .lb-next{ right:8px; }
+  .lb-close{ position:absolute; top:calc(12px + env(safe-area-inset-top,0px)); right:14px; }
 
   @media (min-width:700px){ .wall{ column-count:3; max-width:860px; } }
   @media (prefers-reduced-motion:reduce){
-    html{ scroll-behavior:auto; } .polaroid{ transition:none; } .lb.open{ animation:none; }
+    html{ scroll-behavior:auto; }
+    .polaroid, .chip{ transition:none; }
+    .frame img{ opacity:1; filter:none; transition:none; }
+    .lb.open{ animation:none; }
+    .polaroid.skel .frame{ animation:none; }
   }
 </style>
 </head>
@@ -150,6 +198,9 @@
 
 <header>
   <h1 id="title">Our photos</h1>
+  <svg class="squig" viewBox="0 0 120 10" width="120" height="10" aria-hidden="true">
+    <path d="M2 6 Q12 0 22 6 T42 6 T62 6 T82 6 T102 6 T118 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
   <p class="count" id="count">looking for photos…</p>
 </header>
 
@@ -159,25 +210,35 @@
 <p class="empty" id="empty" hidden>No photos found. Check the folder names and file numbers.</p>
 
 <footer>
-  <p>made with ♥ for Alia</p>
+  <p>that's all of them, for now ♥</p>
   <a class="btn" href="index.html">← Back to Our Story</a>
 </footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <button class="lb-btn lb-close" id="lbClose" aria-label="Close">✕</button>
-  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
-  <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo">›</button>
-  <img class="lb-img" id="lbImg" src="" alt="">
-  <p class="lb-cap" id="lbCap"></p>
-  <div class="lb-meta" id="lbMeta"></div>
+  <figure class="lb-card" id="lbCard" style="margin:0">
+    <img class="lb-img" id="lbImg" src="" alt="">
+    <figcaption class="lb-cap" id="lbCap"></figcaption>
+  </figure>
+  <div class="lb-nav" id="lbNav">
+    <button class="lb-btn" id="lbPrev" aria-label="Previous photo">‹</button>
+    <div class="lb-meta" id="lbMeta"></div>
+    <button class="lb-btn" id="lbNext" aria-label="Next photo">›</button>
+  </div>
 </div>
 
 <script>
   /* ============================================================
      SETTINGS
-     - folders : album name -> folder. Name the photos 1, 2, 3...
-                 inside each folder (any extension from "exts").
+     - albums  : each one = a button at the top + a folder of photos.
+                 Name the photos by number inside the folder
+                 (Us/1.jpg, Us/2.png ...). The page tries every number
+                 from "from" to "to" and silently skips the ones that
+                 don't exist, so gaps are fine.
+     - exts    : file extensions to try for each number.
      - captions: optional. Key = "Folder/number" (no extension).
+     - extra   : optional photos with any file name:
+                 { src:"Us/cat.jpg", caption:"...", album:"Us", date:"" }
      ============================================================ */
   const CONFIG = {
     title: "Our photos",
@@ -185,13 +246,17 @@
   };
 
   const AUTO = {
-    folders: { US: "US/", Alia: "Alia/", Art: "Art/" },
-    exts: ["jpg","jpeg","png","webp","gif","JPG","JPEG","PNG"],
-    maxMissing: 3,   // stop a folder after this many missing numbers in a row
+    albums: [
+      { name: "US",   dir: "US/",   from: 1, to: 500 },
+      { name: "Alia", dir: "Alia/", from: 1, to: 500 },
+      { name: "Art",  dir: "Art/",  from: 1, to: 500 }
+    ],
+    exts: ["jpg", "jpeg", "png", "webp", "gif"],
     captions: {
       "Us/3": "US?",
       "Us/11": "US? again"
-    }
+    },
+    extra: []
   };
 
   /* ---------- state + helpers ---------- */
@@ -204,6 +269,7 @@
   let albums = [];
   let current = CONFIG.allLabel;
   let visible = [];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function el(tag, cls, text){
     const e = document.createElement(tag);
@@ -211,6 +277,17 @@
     if(text != null) e.textContent = text;
     return e;
   }
+
+  /* ---------- loading placeholders ---------- */
+  function showSkeletons(){
+    wall.innerHTML = '';
+    for(let i = 0; i < 4; i++){
+      const c = el('div', 'polaroid skel');
+      c.append(el('div', 'frame'), el('div', 'cap'));
+      wall.appendChild(c);
+    }
+  }
+  showSkeletons();
 
   /* ---------- render ---------- */
   function renderChips(){
@@ -236,13 +313,17 @@
       card.setAttribute('aria-label', p.caption || 'Open photo');
 
       const frame = el('div', 'frame');
+      if(p.w && p.h) frame.style.aspectRatio = `${p.w} / ${p.h}`;   // reserve space, no jumping
       const img = new Image();
-      img.src = p.src; img.alt = p.caption || ''; img.loading = 'lazy'; img.decoding = 'async';
+      img.alt = p.caption || ''; img.loading = 'lazy'; img.decoding = 'async';
+      if(p._shown) img.classList.add('developed');
+      img.addEventListener('load', () => img.classList.add('developed'));
       img.addEventListener('error', () => {
         frame.className = 'frame missing';
         frame.innerHTML = '';
         frame.append(el('b', '', '♥'), el('span', '', p.src));
       });
+      img.src = p.src;
       frame.appendChild(img);
       card.appendChild(frame);
 
@@ -252,63 +333,94 @@
       card.addEventListener('click', () => openLB(i));
       wall.appendChild(card);
     });
+    visible.forEach(p => { p._shown = true; });
     emptyEl.hidden = visible.length > 0;
     $('count').textContent = `${visible.length} photo${visible.length === 1 ? '' : 's'}`;
   }
 
-  /* ---------- auto-discover photos ---------- */
+  /* ---------- find the photos ---------- */
+  // resolves with the image size if the file exists, otherwise null
   const probe = src => new Promise(res => {
     const i = new Image();
-    i.onload = () => res(true);
-    i.onerror = () => res(false);
+    i.onload = () => res({ w: i.naturalWidth, h: i.naturalHeight });
+    i.onerror = () => res(null);
     i.src = src;
   });
 
-  async function discover(){
-    const found = [];
-    for(const [album, dir] of Object.entries(AUTO.folders)){
-      let miss = 0;
-      for(let n = 1; miss < AUTO.maxMissing; n++){
-        const tries = await Promise.all(
-          AUTO.exts.map(async e => (await probe(`${dir}${n}.${e}`)) ? `${dir}${n}.${e}` : null)
-        );
-        const src = tries.find(Boolean);
-        if(src){
-          miss = 0;
-          found.push({ src, caption: AUTO.captions[`${dir}${n}`] || '', album, date: '' });
-        } else {
-          miss++;
-        }
-      }
-    }
-    return found;
+  async function findPhoto(dir, n){
+    const tries = await Promise.all(AUTO.exts.map(async e => {
+      const src = `${dir}${n}.${e}`;
+      const size = await probe(src);
+      return size ? { src, ...size } : null;
+    }));
+    return tries.find(Boolean) || null;     // null = not found -> skipped
   }
 
-  discover().then(found => {
-    photos = found;
+  function show(){
     albums = [...new Set(photos.map(p => p.album))];
     renderChips();
     renderWall();
-  });
+  }
+
+  async function discover(){
+    const WORKERS = 8;                       // numbers checked at the same time
+    for(const a of AUTO.albums){
+      const nums = [];
+      for(let n = a.from; n <= a.to; n++) nums.push(n);
+      const out = new Array(nums.length).fill(null);
+      let next = 0;
+      const worker = async () => {
+        while(next < nums.length){
+          const i = next++;
+          const hit = await findPhoto(a.dir, nums[i]);
+          if(hit) out[i] = { ...hit, caption: AUTO.captions[`${a.dir}${nums[i]}`] || '', album: a.name, date: '' };
+        }
+      };
+      await Promise.all(Array.from({ length: WORKERS }, worker));
+      const got = out.filter(Boolean);
+      if(got.length){ photos.push(...got); show(); }   // show each album as soon as it's ready
+    }
+
+    for(const x of AUTO.extra){
+      const size = await probe(x.src);
+      if(size) photos.push({ w: size.w, h: size.h, caption: '', date: '', album: 'Us', ...x });
+    }
+    if(AUTO.extra.length && photos.length) show();
+
+    if(!photos.length){
+      wall.innerHTML = '';
+      emptyEl.hidden = false;
+      $('count').textContent = '0 photos';
+    }
+  }
+
+  discover();
 
   /* ---------- lightbox ---------- */
-  const lb = $('lb'), lbImg = $('lbImg'), lbCap = $('lbCap'), lbMeta = $('lbMeta');
+  const lb = $('lb'), lbImg = $('lbImg'), lbCap = $('lbCap'), lbMeta = $('lbMeta'), lbCard = $('lbCard');
   let idx = 0;
 
-  function showLB(){
+  function showLB(dir){
     const p = visible[idx];
     lbImg.src = p.src; lbImg.alt = p.caption || '';
     lbCap.textContent = p.caption || '';
     lbMeta.textContent = [p.date, `${idx + 1} / ${visible.length}`].filter(Boolean).join('  ·  ');
     const multi = visible.length > 1;
-    $('lbPrev').style.display = $('lbNext').style.display = multi ? 'flex' : 'none';
+    $('lbPrev').style.visibility = $('lbNext').style.visibility = multi ? 'visible' : 'hidden';
     if(multi){
       [1, -1].forEach(d => { new Image().src = visible[(idx + d + visible.length) % visible.length].src; });
     }
+    if(dir && !reduceMotion){
+      lbCard.animate(
+        [{ transform:`translateX(${dir * 46}px) rotate(${dir * 2}deg)`, opacity:0 },
+         { transform:'translateX(0) rotate(-.6deg)', opacity:1 }],
+        { duration:240, easing:'cubic-bezier(.22,.9,.35,1)' }
+      );
+    }
   }
-  function openLB(i){ idx = i; showLB(); lb.classList.add('open'); document.body.style.overflow = 'hidden'; $('lbClose').focus(); }
+  function openLB(i){ idx = i; showLB(0); lb.classList.add('open'); document.body.style.overflow = 'hidden'; $('lbClose').focus(); }
   function closeLB(){ lb.classList.remove('open'); document.body.style.overflow = ''; }
-  function step(d){ idx = (idx + d + visible.length) % visible.length; showLB(); }
+  function step(d){ idx = (idx + d + visible.length) % visible.length; showLB(d); }
 
   $('lbClose').addEventListener('click', closeLB);
   $('lbPrev').addEventListener('click', e => { e.stopPropagation(); step(-1); });
