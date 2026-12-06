@@ -207,7 +207,7 @@
 <div class="chips" id="chips" role="group" aria-label="Albums"></div>
 
 <main class="wall" id="wall"></main>
-<p class="empty" id="empty" hidden>No photos found. Check the folder names and file numbers.</p>
+<p class="empty" id="empty" hidden>No photos found. Check the paths in CONFIG.photos.</p>
 
 <footer>
   <p>that's all of them, for now ♥</p>
@@ -229,34 +229,229 @@
 
 <script>
   /* ============================================================
-     SETTINGS
-     - albums  : each one = a button at the top + a folder of photos.
-                 Name the photos by number inside the folder
-                 (Us/1.jpg, Us/2.png ...). The page tries every number
-                 from "from" to "to" and silently skips the ones that
-                 don't exist, so gaps are fine.
-     - exts    : file extensions to try for each number.
-     - captions: optional. Key = "Folder/number" (no extension).
-     - extra   : optional photos with any file name:
-                 { src:"Us/cat.jpg", caption:"...", album:"Us", date:"" }
+     CONFIG — put your photos here, one line per photo:
+       src     : path to the image (folder names are case-sensitive!)
+       caption : text under the photo (Arabic or English), "" for none
+       album   : group name. The buttons at the top are built from these
+                 names automatically. Leave "" for no album.
+       date    : optional, shown small under the caption, "" for none
+
+     If a file doesn't exist, that line is skipped silently, so it's
+     fine to list photos you haven't added yet.
+
+     Handy trick for lots of photos with no captions, e.g. 1 to 200:
+       ...Array.from({length:200}, (_, i) => ({ src:`Us/${i+1}.jpg`, caption:"", album:"Us", date:"" })),
      ============================================================ */
   const CONFIG = {
     title: "Our photos",
-    allLabel: "All"
-  };
+    allLabel: "All",
 
-  const AUTO = {
-    albums: [
-      { name: "US",   dir: "US/",   from: 1, to: 500 },
-      { name: "Alia", dir: "Alia/", from: 1, to: 500 },
-      { name: "Art",  dir: "Art/",  from: 1, to: 500 }
-    ],
-    exts: ["jpg", "jpeg", "png", "webp", "gif"],
-    captions: {
-      "Us/3": "US?",
-      "Us/11": "US? again"
-    },
-    extra: []
+    photos: [
+      { src: "Us/1.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/2.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/3.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/4.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/5.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/6.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/7.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/8.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/9.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/10.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/11.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/12.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/13.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/14.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/15.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/16.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/17.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/18.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/19.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/20.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/21.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/22.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/23.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/24.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/25.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/26.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/27.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/28.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/29.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/30.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/31.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/32.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/33.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/34.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/35.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/36.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/37.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/38.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/39.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/40.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/41.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/42.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/43.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/44.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/45.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/46.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/47.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/48.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/49.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/50.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/51.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/52.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/53.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/54.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/55.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/56.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/57.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/58.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/59.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/60.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/61.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/62.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/63.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/64.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/65.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/66.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/67.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/68.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/69.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/70.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/71.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/72.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/73.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/74.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/75.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/76.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/77.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/78.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/79.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/80.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/81.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/82.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/83.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/84.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/85.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/86.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/87.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/88.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/89.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/90.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/91.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/92.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/93.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/94.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/95.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/96.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/97.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/98.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/99.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/100.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/101.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/102.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/103.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/104.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/105.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/106.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/107.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/108.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/109.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/110.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/111.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/112.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/113.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/114.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/115.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/116.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/117.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/118.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/119.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/120.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/121.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/122.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/123.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/124.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/125.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/126.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/127.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/128.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/129.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/130.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/131.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/132.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/133.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/134.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/135.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/136.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/137.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/138.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/139.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/140.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/141.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/142.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/143.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/144.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/145.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/146.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/147.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/148.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/149.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/150.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/151.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/152.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/153.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/154.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/155.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/156.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/157.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/158.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/159.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/160.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/161.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/162.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/163.gif", caption: "", album: "Us", date: "" },
+      { src: "Us/164.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/165.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/166.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/167.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/168.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/169.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/170.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/171.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/172.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/173.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/174.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/175.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/176.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/177.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/178.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/179.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/180.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/181.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/182.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/183.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/184.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/185.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/186.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/187.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/188.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/189.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/190.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/191.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/192.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/193.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/194.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/195.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/196.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/197.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/198.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/199.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/201.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/202.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/203.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/204.jpg", caption: "", album: "Us", date: "" },
+      { src: "Us/200.jpg", caption: "", album: "Us", date: "" }
+    ]
   };
 
   /* ---------- state + helpers ---------- */
@@ -338,7 +533,7 @@
     $('count').textContent = `${visible.length} photo${visible.length === 1 ? '' : 's'}`;
   }
 
-  /* ---------- find the photos ---------- */
+  /* ---------- check the listed photos, skip the missing ones ---------- */
   // resolves with the image size if the file exists, otherwise null
   const probe = src => new Promise(res => {
     const i = new Image();
@@ -347,54 +542,35 @@
     i.src = src;
   });
 
-  async function findPhoto(dir, n){
-    const tries = await Promise.all(AUTO.exts.map(async e => {
-      const src = `${dir}${n}.${e}`;
-      const size = await probe(src);
-      return size ? { src, ...size } : null;
-    }));
-    return tries.find(Boolean) || null;     // null = not found -> skipped
-  }
+  async function load(){
+    const list = CONFIG.photos;
+    const sizes = new Array(list.length).fill(null);
+    let next = 0;
+    const worker = async () => {
+      while(next < list.length){
+        const i = next++;
+        sizes[i] = await probe(list[i].src);
+      }
+    };
+    await Promise.all(Array.from({ length: 12 }, worker));
 
-  function show(){
-    albums = [...new Set(photos.map(p => p.album))];
+    photos = list
+      .map((p, i) => sizes[i] ? { caption: '', album: '', date: '', ...p, ...sizes[i] } : null)
+      .filter(Boolean);                                  // missing files are skipped
+    albums = [...new Set(photos.map(p => p.album).filter(Boolean))];
+
+    if(!photos.length){
+      wall.innerHTML = '';
+      chips.style.display = 'none';
+      emptyEl.hidden = false;
+      $('count').textContent = '0 photos';
+      return;
+    }
     renderChips();
     renderWall();
   }
 
-  async function discover(){
-    const WORKERS = 8;                       // numbers checked at the same time
-    for(const a of AUTO.albums){
-      const nums = [];
-      for(let n = a.from; n <= a.to; n++) nums.push(n);
-      const out = new Array(nums.length).fill(null);
-      let next = 0;
-      const worker = async () => {
-        while(next < nums.length){
-          const i = next++;
-          const hit = await findPhoto(a.dir, nums[i]);
-          if(hit) out[i] = { ...hit, caption: AUTO.captions[`${a.dir}${nums[i]}`] || '', album: a.name, date: '' };
-        }
-      };
-      await Promise.all(Array.from({ length: WORKERS }, worker));
-      const got = out.filter(Boolean);
-      if(got.length){ photos.push(...got); show(); }   // show each album as soon as it's ready
-    }
-
-    for(const x of AUTO.extra){
-      const size = await probe(x.src);
-      if(size) photos.push({ w: size.w, h: size.h, caption: '', date: '', album: 'Us', ...x });
-    }
-    if(AUTO.extra.length && photos.length) show();
-
-    if(!photos.length){
-      wall.innerHTML = '';
-      emptyEl.hidden = false;
-      $('count').textContent = '0 photos';
-    }
-  }
-
-  discover();
+  load();
 
   /* ---------- lightbox ---------- */
   const lb = $('lb'), lbImg = $('lbImg'), lbCap = $('lbCap'), lbMeta = $('lbMeta'), lbCard = $('lbCard');
