@@ -74,8 +74,10 @@
   .d-count{ font-size:11.5px; font-weight:600; letter-spacing:.04em; background:var(--blush-200); color:var(--wine-700);
     padding:4px 11px; border-radius:999px; white-space:nowrap; direction:ltr; }
   .d-mean{ font-family:'Cairo',sans-serif; direction:rtl; font-size:15px; line-height:1.7; margin-top:6px; color:var(--wine-900); }
-  .d-more{ display:none; margin-top:12px; padding-top:12px; border-top:1.5px dashed var(--blush-300); }
-  .d-card.open .d-more{ display:block; }
+  .d-more{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .42s cubic-bezier(.3,.8,.3,1), opacity .3s ease; }
+  .d-card.open .d-more{ grid-template-rows:1fr; opacity:1; }
+  .d-in{ overflow:hidden; min-height:0; }
+  .d-pad{ margin-top:12px; padding-top:12px; border-top:1.5px dashed var(--blush-300); }
   .d-ex{ font-family:'Cairo',sans-serif; direction:rtl; font-size:13.5px; color:var(--wine-700); line-height:1.7; margin:0 0 10px; }
   .who{ direction:ltr; }
   .split{ display:flex; height:8px; border-radius:99px; overflow:hidden; background:var(--blush-200); }
@@ -127,6 +129,97 @@
   footer{ position:relative; z-index:1; padding:20px 22px calc(60px + env(safe-area-inset-bottom,0px)); text-align:center; }
   .reveal{ opacity:0; transform:translateY(14px); transition:opacity .6s, transform .6s; }
   .reveal.in{ opacity:1; transform:none; }
+
+  /* ============================================================
+     FX — extra animations (added)
+     Everything that starts hidden is gated behind .fx-js (set by JS),
+     so the page still works if scripts fail.
+     ============================================================ */
+
+  /* page transition: soft fade in on load, fade out when leaving */
+  body{ animation:fxPageIn .5s ease backwards; }
+  @keyframes fxPageIn{ from{ opacity:0; } }
+  body.fx-leaving{ opacity:0; transition:opacity .28s ease; pointer-events:none; }
+
+  /* background: slow drifting blobs (with scroll parallax) + twinkling sparkles */
+  .fx-bg{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+  .fx-blob{
+    position:absolute; width:72vmax; height:72vmax; border-radius:50%;
+    background:radial-gradient(circle, var(--rose-500) 0%, transparent 66%);
+    opacity:.10; will-change:transform;
+  }
+  .fx-blob i{ position:absolute; inset:0; border-radius:50%; background:inherit; animation:fxBlobDrift 22s ease-in-out infinite alternate; }
+  .fx-blob.b1{ left:-30vmax; top:-24vmax; }
+  .fx-blob.b2{ right:-34vmax; top:42vh; opacity:.08; }
+  .fx-blob.b2 i{ animation-duration:28s; animation-direction:alternate-reverse; }
+  .fx-blob.b3{ left:-20vmax; bottom:-40vmax; opacity:.07; }
+  .fx-blob.b3 i{ animation-duration:34s; }
+  @keyframes fxBlobDrift{ from{ transform:translate(0,0) scale(1); } to{ transform:translate(7vmax,5vmax) scale(1.12); } }
+  .fx-spark{
+    position:absolute; color:var(--rose-500); opacity:0; line-height:1;
+    animation:fxTwinkle 3s ease-in-out infinite;
+  }
+  @keyframes fxTwinkle{
+    0%,100%{ opacity:0; transform:scale(.3) rotate(0deg); }
+    50%{ opacity:.5; transform:scale(1) rotate(35deg); }
+  }
+
+  /* scroll reveal (class names are added/removed by JS) */
+  .fx-js .fx-pre{ opacity:0; }
+  .fx-in{ animation:fxRise .75s cubic-bezier(.2,.8,.2,1) var(--fx-d,0ms) both; }
+  @keyframes fxRise{
+    from{ opacity:0; transform:translateY(22px); }
+    to{ opacity:1; transform:none; }
+  }
+
+  /* hero: one orchestrated entrance on load (JS sets --i on each child) */
+  .fx-js .fx-hero > :not(.heart-mark):not(.fx-balloon){
+    animation:fxRise .9s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * 120ms + 60ms) both;
+  }
+
+  /* flip-style number change */
+  .fx-flip{ animation:fxFlip .38s cubic-bezier(.2,.9,.3,1); }
+  @keyframes fxFlip{
+    0%{ opacity:0; transform:translateY(-45%) scaleY(.5); }
+    100%{ opacity:1; transform:none; }
+  }
+
+  /* typewriter caret */
+  .fx-typing > span:first-child::after{
+    content:''; display:inline-block; width:2px; height:1em; margin:0 2px;
+    vertical-align:-.15em; background:currentColor; animation:fxCaret .8s steps(1) infinite;
+  }
+  @keyframes fxCaret{ 50%{ opacity:0; } }
+
+  /* confetti layer */
+  .fx-confetti{ position:fixed; inset:0; z-index:90; pointer-events:none; overflow:hidden; }
+  .fx-confetti i{ position:absolute; left:0; top:0; display:block; will-change:transform,opacity; }
+
+  /* finger trail */
+  .fx-trail{ position:fixed; z-index:55; pointer-events:none; color:var(--rose-500); line-height:1; margin:-8px 0 0 -8px; }
+
+  @media (prefers-reduced-motion: reduce){
+    body{ animation:none; }
+    body.fx-leaving{ transition:none; }
+    .fx-blob i, .fx-spark{ animation:none; }
+    .fx-spark{ opacity:.25; }
+    .fx-js .fx-pre{ opacity:1; }
+    .fx-in, .fx-js .fx-hero > *, .fx-flip{ animation:none !important; }
+  }
+
+  /* ---- us: bars fill in, nickname cards float, dictionary words get typed ---- */
+  .fx-js .split i{ transform-origin:left; transform:scaleX(0); transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .15s; }
+  .fx-js .reveal.in .split i, .fx-js .d-card.open .split i{ transform:scaleX(1); }
+  .fx-js .n-card.reveal.in{ animation:fxFloat 5.5s ease-in-out var(--fd,0s) infinite; }
+  @keyframes fxFloat{ 50%{ translate:0 -6px; } }
+  .fx-js .d-mean.fx-wait{ visibility:hidden; }
+  .d-card .d-mean{ min-height:1.7em; }
+  @media (prefers-reduced-motion: reduce){
+    .fx-js .split i{ transform:none; transition:none; }
+    .fx-js .n-card.reveal.in{ animation:none; }
+    .fx-js .d-mean.fx-wait{ visibility:visible; }
+    .d-more{ transition:none; }
+  }
 </style>
 </head>
 <body>
@@ -202,6 +295,205 @@
   <p class="sub" style="margin-bottom:16px">made with ♥ for Alia</p>
   <a class="btn" href="index.html">← Back to Our Story</a>
 </footer>
+
+<script>
+/* ============================================================
+   FX — extra animations (added). Safe to delete this whole block.
+   ============================================================ */
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FX = window.FX = { reduce };
+  document.documentElement.classList.add('fx-js');
+
+  /* ---- haptics (Android only; iOS ignores it) ---- */
+  FX.buzz = p => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
+
+  /* ---- page transitions between the 4 pages ---- */
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if(!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    const href = a.getAttribute('href') || '';
+    if(href.startsWith('#') || a.target === '_blank') return;
+    if(a.host !== location.host) return;
+    if(!/\.html?([?#].*)?$/.test(href)) return;
+    e.preventDefault();
+    document.body.classList.add('fx-leaving');
+    setTimeout(() => { location.href = a.href; }, reduce ? 0 : 280);
+  });
+  addEventListener('pageshow', e => { if(e.persisted) document.body.classList.remove('fx-leaving'); });
+
+  /* ---- background: parallax blobs + twinkling sparkles ---- */
+  const bg = document.createElement('div');
+  bg.className = 'fx-bg';
+  bg.setAttribute('aria-hidden', 'true');
+  bg.innerHTML = '<div class="fx-blob b1"><i></i></div><div class="fx-blob b2"><i></i></div><div class="fx-blob b3"><i></i></div>';
+  const glyphs = ['✦', '✧', '♥', '✦'];
+  for(let i = 0; i < 14; i++){
+    const s = document.createElement('span');
+    s.className = 'fx-spark';
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = (4 + Math.random() * 92) + 'vw';
+    s.style.top = (4 + Math.random() * 92) + 'vh';
+    s.style.fontSize = (8 + Math.random() * 10) + 'px';
+    s.style.animationDuration = (2.4 + Math.random() * 2.6) + 's';
+    s.style.animationDelay = (-Math.random() * 5) + 's';
+    bg.appendChild(s);
+  }
+  document.body.prepend(bg);
+  if(!reduce){
+    const blobs = [...bg.querySelectorAll('.fx-blob')];
+    const speeds = [-0.10, -0.16, -0.06];
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      blobs.forEach((b, i) => { b.style.transform = `translate3d(0,${(y * speeds[i]).toFixed(1)}px,0)`; });
+    };
+    addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
+  }
+
+  /* ---- scroll reveal (stagger per section) ---- */
+  FX.reveal = (els, opts) => {
+    const o = Object.assign({ stagger:70, group:6, anim:'fxRise' }, opts);
+    const list = [...els];
+    if(reduce || !('IntersectionObserver' in window)) return;
+    const counts = new Map();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if(!en.isIntersecting) return;
+        const el = en.target;
+        io.unobserve(el);
+        el.style.setProperty('--fx-d', ((+el.dataset.fxi || 0) % o.group) * o.stagger + 'ms');
+        el.classList.add('fx-in');
+        el.addEventListener('animationend', ev => {
+          if(ev.target !== el || ev.animationName !== o.anim) return;
+          el.classList.remove('fx-pre', 'fx-in');
+          el.style.removeProperty('--fx-d');
+        });
+      });
+    }, { threshold:.12, rootMargin:'0px 0px -6% 0px' });
+    list.forEach(el => {
+      const key = el.closest('section') || document.body;
+      const n = counts.get(key) || 0;
+      counts.set(key, n + 1);
+      el.dataset.fxi = n;
+      el.classList.add('fx-pre');
+      io.observe(el);
+    });
+  };
+
+  /* ---- hero entrance ---- */
+  FX.hero = sec => {
+    if(!sec) return;
+    sec.classList.add('fx-hero');
+    [...sec.children].forEach((c, i) => c.style.setProperty('--i', i));
+  };
+
+  /* ---- typewriter (layout stays stable: the untyped rest is invisible) ---- */
+  FX.type = (el, text, opts) => {
+    const o = Object.assign({ speed:26, onDone:null }, opts);
+    if(reduce){ el.textContent = text; if(o.onDone) o.onDone(); return { skip(){} }; }
+    const chars = Array.from(text);
+    const typed = document.createElement('span');
+    const rest = document.createElement('span');
+    rest.style.visibility = 'hidden';
+    rest.textContent = text;
+    el.textContent = '';
+    el.append(typed, rest);
+    el.classList.add('fx-typing');
+    let i = 0, done = false;
+    const speed = chars.length > 280 ? Math.min(o.speed, 12) : o.speed;
+    const finish = () => {
+      if(done) return;
+      done = true;
+      clearInterval(timer);
+      el.removeEventListener('click', finish);
+      el.classList.remove('fx-typing');
+      el.textContent = text;
+      if(o.onDone) o.onDone();
+    };
+    const timer = setInterval(() => {
+      i++;
+      typed.textContent = chars.slice(0, i).join('');
+      rest.textContent = chars.slice(i).join('');
+      if(i >= chars.length) finish();
+    }, speed);
+    el.addEventListener('click', finish);   // tap the text to skip
+    return { skip:finish };
+  };
+
+  /* ---- number flip ---- */
+  FX.flip = el => {
+    if(reduce) return;
+    el.classList.remove('fx-flip');
+    void el.offsetWidth;
+    el.classList.add('fx-flip');
+  };
+
+  /* ---- confetti ---- */
+  const COLORS = ['#D9436C', '#F3B8C9', '#FBDCE4', '#F6D9A8', '#7A3247', '#FFD166', '#FF8FAB'];
+  FX.confetti = (count, origin) => {
+    if(reduce) return;
+    const n = Math.min(count || 70, 90);
+    const layer = document.createElement('div');
+    layer.className = 'fx-confetti';
+    document.body.appendChild(layer);
+    const ox = origin ? origin.x : innerWidth / 2;
+    const oy = origin ? origin.y : innerHeight * 0.62;
+    let longest = 0;
+    for(let i = 0; i < n; i++){
+      const p = document.createElement('i');
+      const kind = i % 3;
+      const size = 6 + Math.random() * 7;
+      p.style.width = size + 'px';
+      p.style.height = (kind === 1 ? size : size * 1.6) + 'px';
+      p.style.background = COLORS[i % COLORS.length];
+      p.style.borderRadius = kind === 1 ? '50%' : '2px';
+      layer.appendChild(p);
+      const ang = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.05;
+      const force = 120 + Math.random() * 260;
+      const dx = Math.cos(ang) * force, up = Math.sin(ang) * force;
+      const fall = innerHeight * .55 + Math.random() * innerHeight * .4;
+      const rot = (Math.random() - .5) * 900;
+      const dur = 1700 + Math.random() * 1500;
+      longest = Math.max(longest, dur);
+      p.animate([
+        { transform:`translate(${ox}px,${oy}px) rotate(0deg)`, opacity:1 },
+        { transform:`translate(${ox + dx}px,${oy + up}px) rotate(${rot / 2}deg)`, opacity:1, offset:.35, easing:'cubic-bezier(.4,0,.9,.6)' },
+        { transform:`translate(${ox + dx * 1.3}px,${oy + up + fall}px) rotate(${rot}deg)`, opacity:0 }
+      ], { duration:dur, easing:'cubic-bezier(.2,.7,.4,1)', fill:'forwards' });
+    }
+    setTimeout(() => layer.remove(), longest + 100);
+  };
+
+  /* ---- hearts that follow your finger ---- */
+  if(!reduce){
+    const trailGlyphs = ['♥', '♥', '✦', '♡'];
+    let last = 0, alive = 0;
+    addEventListener('touchmove', e => {
+      const now = performance.now();
+      if(now - last < 85 || alive > 22) return;
+      last = now;
+      const t = e.touches[0];
+      if(!t) return;
+      const h = document.createElement('span');
+      h.className = 'fx-trail';
+      h.textContent = trailGlyphs[(Math.random() * trailGlyphs.length) | 0];
+      h.style.left = t.clientX + 'px';
+      h.style.top = t.clientY + 'px';
+      h.style.fontSize = (11 + Math.random() * 9) + 'px';
+      document.body.appendChild(h);
+      alive++;
+      const dx = (Math.random() - .5) * 46;
+      const a = h.animate([
+        { transform:'translate(0,0) scale(.6)', opacity:.9 },
+        { transform:`translate(${dx}px,-64px) scale(1.15)`, opacity:0 }
+      ], { duration:900 + Math.random() * 300, easing:'ease-out' });
+      a.onfinish = () => { h.remove(); alive--; };
+    }, { passive:true });
+  }
+})();
+</script>
 
 <script>
   /* ============================================================
@@ -280,11 +572,11 @@
     <div class="d-card">
       <div class="d-top"><span class="d-word">${d.w}</span><span class="d-count">${fmt(d.c)}×</span></div>
       <div class="d-mean">${d.m}</div>
-      <div class="d-more">
+      <div class="d-more"><div class="d-in"><div class="d-pad">
         ${d.ex ? `<p class="d-ex">${d.ex}</p>` : ''}
         <div class="who">${splitHTML(d.him, d.her)}</div>
         <div class="since">first time: ${d.first}</div>
-      </div>
+      </div></div></div>
     </div>`).join('');
   document.querySelectorAll('.d-card').forEach(c => c.addEventListener('click', () => c.classList.toggle('open')));
 
@@ -353,6 +645,37 @@
     io.unobserve(e.target);
   }), {threshold:.25});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+<script>
+/* FX: us page wiring (added) */
+(function(){
+  FX.hero(document.getElementById('hero'));
+
+  const sel = ['section:not(#hero) .eyebrow','section:not(#hero) h2','.sub.lead','.d-card','.hint'];
+  FX.reveal(document.querySelectorAll(sel.join(',')));
+
+  /* nickname cards: each one floats on its own beat */
+  document.querySelectorAll('.n-card').forEach((c, i) => c.style.setProperty('--fd', (-i * 1.4) + 's'));
+
+  /* dictionary: each word's meaning is typed out the first time it scrolls into view */
+  if(!FX.reduce && 'IntersectionObserver' in window){
+    const dio = new IntersectionObserver(es => es.forEach(e => {
+      if(!e.isIntersecting) return;
+      dio.unobserve(e.target);
+      const m = e.target.querySelector('.d-mean');
+      m.classList.remove('fx-wait');
+      FX.type(m, m.textContent, { speed:24 });
+    }), { threshold:.6 });
+    document.querySelectorAll('.d-card').forEach(c => {
+      c.querySelector('.d-mean').classList.add('fx-wait');
+      dio.observe(c);
+    });
+  }
+
+  /* haptics */
+  document.querySelectorAll('.d-card').forEach(c => c.addEventListener('click', () => FX.buzz(10)));
+  document.querySelectorAll('.bars button').forEach(b => b.addEventListener('click', () => FX.buzz(8)));
+})();
 </script>
 </body>
 </html>
