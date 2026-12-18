@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="db.js"></script>
+<title>Add photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Outfit:wght@400;500;600&family=Caveat:wght@500;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush-100:#FFF3EC; --blush-200:#FBDCE4; --blush-300:#F3B8C9;
+    --wine-900:#5A2233; --wine-700:#7A3247;
+    --rose-500:#D9436C; --rose-600:#B92F58; --rose-050:#FFF9F6; --paper:#FFFBF8;
+    --hand:'Caveat','Cairo',cursive;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{
+    margin:0; font-family:'Outfit','Cairo',sans-serif; color:var(--wine-900); min-height:100svh;
+    background:
+      radial-gradient(rgba(122,50,71,.10) 1px, transparent 1.6px) 0 0/22px 22px,
+      radial-gradient(circle at 15% 8%, var(--blush-200), transparent 55%),
+      radial-gradient(circle at 90% 90%, var(--blush-300), transparent 50%),
+      var(--blush-100);
+    background-attachment:fixed;
+  }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{ outline:2.5px solid var(--rose-500); outline-offset:3px; }
+
+  .nav{ display:flex; flex-wrap:wrap; gap:8px; padding:calc(12px + env(safe-area-inset-top,0px)) 12px 0; }
+  .btn{
+    display:inline-block; padding:8px 16px; border-radius:999px; font:600 12.5px 'Outfit',sans-serif;
+    background:var(--paper); color:var(--wine-700); border:1.5px solid var(--blush-300);
+    text-decoration:none; cursor:pointer;
+  }
+  .btn:active{ transform:scale(.96); }
+
+  main{ max-width:560px; margin:0 auto; padding:30px 18px calc(60px + env(safe-area-inset-bottom,0px)); }
+  header{ text-align:center; margin-bottom:22px; }
+  h1{
+    font-family:'Fraunces','Cairo',serif; font-weight:500; font-style:italic;
+    font-size:clamp(34px,10vw,46px); line-height:1.1; margin:0;
+  }
+  .sub{ font:700 20px var(--hand); color:var(--wine-700); margin:8px 0 0; }
+
+  .card{
+    background:linear-gradient(#FFFDFB, var(--paper)); border:1.5px solid var(--blush-300);
+    border-radius:22px; padding:20px 18px; box-shadow:0 16px 26px -18px rgba(90,34,51,.4);
+  }
+  .card + .card{ margin-top:16px; }
+  .card h2{ font:700 22px var(--hand); color:var(--wine-700); margin:0 0 4px; }
+  .hint{ font:400 13px/1.55 'Outfit','Cairo',sans-serif; color:var(--wine-700); opacity:.8; margin:0 0 14px; }
+
+  /* pick zone */
+  #pick{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    border:2px dashed var(--blush-300); border-radius:18px; padding:28px 16px; cursor:pointer;
+    text-align:center; background:var(--blush-100); transition:border-color .2s, background .2s;
+  }
+  #pick.drag{ border-color:var(--rose-500); background:var(--blush-200); }
+  #pick .big{ font-size:30px; color:var(--rose-500); }
+  #pick .t1{ font:700 19px var(--hand); color:var(--wine-900); }
+  #pick .t2{ font:400 12.5px 'Outfit',sans-serif; color:var(--wine-700); opacity:.75; }
+
+  /* previews */
+  .thumbs{ display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:10px; margin-top:14px; }
+  .thumb{ position:relative; border-radius:12px; overflow:hidden; aspect-ratio:1; background:var(--blush-200); box-shadow:0 4px 10px -6px rgba(90,34,51,.5); }
+  .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .x{
+    position:absolute; top:4px; right:4px; width:24px; height:24px; border-radius:50%; border:0; padding:0;
+    background:rgba(90,34,51,.85); color:#FFF9F6; font-size:13px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .thumb .st{
+    position:absolute; inset:auto 0 0 0; padding:3px 4px; font:600 10px 'Outfit',sans-serif; text-align:center;
+    background:rgba(90,34,51,.75); color:#FFF9F6;
+  }
+  .thumb.done .st{ background:rgba(34,120,70,.85); }
+  .thumb.err .st{ background:rgba(185,47,88,.9); }
+
+  .actions{ display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .go{
+    flex:1; min-width:180px; padding:14px; border:0; border-radius:999px; cursor:pointer;
+    background:var(--rose-500); color:var(--rose-050); font:600 15px 'Outfit',sans-serif;
+    box-shadow:0 10px 20px -10px rgba(217,67,108,.7);
+  }
+  .go:disabled{ opacity:.5; cursor:default; }
+  .go:not(:disabled):active{ transform:scale(.97); }
+  .ghost{
+    padding:14px 20px; border-radius:999px; cursor:pointer; border:1.5px solid var(--blush-300);
+    background:var(--paper); color:var(--wine-700); font:600 13.5px 'Outfit',sans-serif;
+  }
+
+  .bar{ height:8px; border-radius:99px; background:var(--blush-200); overflow:hidden; margin-top:16px; }
+  .bar i{ display:block; height:100%; width:0; background:var(--rose-500); border-radius:99px; transition:width .25s ease; }
+  .status{ font:500 13px 'Outfit','Cairo',sans-serif; color:var(--wine-700); margin-top:8px; min-height:18px; }
+  .status.ok{ color:#1F7A46; } .status.bad{ color:var(--rose-600); }
+
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:calc(20px + env(safe-area-inset-bottom,0px));
+    z-index:80; background:var(--wine-900); color:#FFF9F6; padding:12px 22px; border-radius:999px;
+    font:600 13.5px 'Outfit',sans-serif; box-shadow:0 14px 30px -10px rgba(0,0,0,.5);
+    opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(-6px); }
+
+  /* manage list */
+  .mg{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid rgba(243,184,201,.5); }
+  .mg:last-child{ border-bottom:0; }
+  .mg img{ width:48px; height:48px; border-radius:8px; object-fit:cover; background:var(--blush-200); flex:0 0 auto; }
+  .mg .del{ border:0; background:none; color:var(--rose-600); font:600 12px 'Outfit',sans-serif; cursor:pointer; padding:6px; }
+  .mg .del:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="btn" href="photos.html">← Our photos</a>
+</nav>
+
+<main>
+  <header>
+    <h1>Add photos</h1>
+    <p class="sub">pick one, or many at once ♥</p>
+  </header>
+
+  <section class="card">
+    <h2>Upload</h2>
+    <p class="hint">Choose as many photos as you like — they all go up together.</p>
+
+    <div id="pick" role="button" tabindex="0" aria-label="Choose photos">
+      <div class="big">🖼️</div>
+      <div class="t1">tap to choose photos</div>
+      <div class="t2">or drag them here · you can pick many at once</div>
+    </div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+
+    <div class="thumbs" id="thumbs"></div>
+
+    <div class="actions">
+      <button class="go" id="go" disabled>Upload</button>
+      <button class="ghost" id="clear" hidden>Clear</button>
+    </div>
+    <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+    <p class="status" id="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Already up there</h2>
+    <p class="hint">Everything currently in your album, newest first. Delete anything you don't want.</p>
+    <div id="mgList"></div>
+    <p class="status" id="mgEmpty" hidden>Nothing uploaded yet.</p>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MAX_BYTES = 30 * 1024 * 1024;   // 30 MB per photo
+  const buzz = p => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
+
+  const pick = $('pick'), fileIn = $('file'), thumbs = $('thumbs');
+  const go = $('go'), clearBtn = $('clear'), bar = $('bar'), barFill = $('barFill'), statusEl = $('status');
+  let items = [];   // { file, url, state }
+
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function setStatus(msg, cls){
+    statusEl.textContent = msg || '';
+    statusEl.className = 'status' + (cls ? ' ' + cls : '');
+  }
+
+  function renderThumbs(){
+    thumbs.innerHTML = '';
+    items.forEach((it, i) => {
+      const d = document.createElement('div');
+      d.className = 'thumb' + (it.state === 'done' ? ' done' : it.state === 'error' ? ' err' : '');
+      const img = new Image();
+      img.src = it.url; img.alt = '';
+      d.appendChild(img);
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove');
+      x.addEventListener('click', () => { items.splice(i, 1); renderThumbs(); });
+      d.appendChild(x);
+      if(it.state !== 'idle'){
+        const st = document.createElement('span');
+        st.className = 'st';
+        st.textContent = it.state === 'done' ? '✓' : it.state === 'error' ? 'failed' : '…';
+        d.appendChild(st);
+      }
+      thumbs.appendChild(d);
+    });
+    go.disabled = !items.length || items.some(i2 => i2.state === 'uploading');
+    clearBtn.hidden = !items.length;
+  }
+
+  function addFiles(list){
+    let added = 0, skipped = [];
+    [...list].forEach(f => {
+      if(!f.type.startsWith('image/')){ skipped.push(f.name); return; }
+      if(f.size > MAX_BYTES){ skipped.push(f.name); return; }
+      items.push({ file: f, url: URL.createObjectURL(f), state: 'idle' });
+      added++;
+    });
+    renderThumbs();
+    if(added) setStatus(`${added} photo${added === 1 ? '' : 's'} ready to upload.`);
+    if(skipped.length) setStatus(`${skipped.length} file${skipped.length === 1 ? '' : 's'} skipped (not an image, or over 30 MB).`, 'bad');
+  }
+
+  pick.addEventListener('click', () => fileIn.click());
+  pick.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileIn.click(); } });
+  fileIn.addEventListener('change', () => { addFiles(fileIn.files); fileIn.value = ''; });
+  ['dragover', 'dragenter'].forEach(ev => pick.addEventListener(ev, e => { e.preventDefault(); pick.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => pick.addEventListener(ev, e => { e.preventDefault(); pick.classList.remove('drag'); }));
+  pick.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+  clearBtn.addEventListener('click', () => {
+    items.forEach(i => URL.revokeObjectURL(i.url));
+    items = [];
+    renderThumbs();
+    setStatus('');
+  });
+
+  go.addEventListener('click', async () => {
+    if(!items.length) return;
+    go.disabled = true;
+    bar.hidden = false;
+    barFill.style.width = '0%';
+
+    let ok = 0, failed = 0;
+    for(let i = 0; i < items.length; i++){
+      const it = items[i];
+      if(it.state === 'done') continue;
+      it.state = 'uploading'; renderThumbs();
+      setStatus(`Uploading ${i + 1} of ${items.length}…`);
+
+      const path = `${Date.now()}-${i}${(it.file.name.match(/\.[a-z0-9]+$/i) || [''])[0].toLowerCase()}`;
+      const up = await sb.storage.from('photos').upload(path, it.file, { contentType: it.file.type });
+      if(up.error){
+        it.state = 'error'; failed++; renderThumbs();
+        continue;
+      }
+      const ins = await sb.from('photos')
+        .insert({ storage_path: path });
+      if(ins.error){
+        await sb.storage.from('photos').remove([path]);   // don't leave orphaned files
+        it.state = 'error'; failed++; renderThumbs();
+        continue;
+      }
+      it.state = 'done'; ok++; renderThumbs();
+      barFill.style.width = Math.round(((i + 1) / items.length) * 100) + '%';
+      buzz(8);
+    }
+
+    const keep = items.filter(i => i.state !== 'done' && i.state !== 'error');
+    items = items.filter(i => i.state !== 'done');
+    renderThumbs();
+    if(failed === 0){
+      setStatus(`Done — ${ok} photo${ok === 1 ? '' : 's'} added ♥`, 'ok');
+      if(!reduce) FXtoast(ok);
+    } else if(ok === 0){
+      setStatus('Upload failed — check your connection and try again.', 'bad');
+    } else {
+      setStatus(`${ok} added, ${failed} failed. The failed ones are still selected — press Upload to retry.`, 'bad');
+    }
+    loadManage();
+    if(!keep.length) setTimeout(() => { bar.hidden = true; }, 800);
+  });
+
+  function FXtoast(n){
+    try{ if(window.FX && FX.confetti) FX.confetti(50, { x: innerWidth / 2, y: innerHeight * .6 }); }catch(e){}
+  }
+
+  /* ---------- manage: list + delete ---------- */
+  async function loadManage(){
+    const listEl = $('mgList'), emptyEl = $('mgEmpty');
+    const { data, error } = await sb.from('photos')
+      .select('id, storage_path')
+      .order('created_at', { ascending: false });
+    if(error || !data || !data.length){
+      listEl.innerHTML = '';
+      emptyEl.hidden = false;
+      if(error) emptyEl.textContent = 'Could not load the list: ' + error.message;
+      return;
+    }
+    emptyEl.hidden = true;
+    const { data: urls } = await sb.storage.from('photos').createSignedUrls(data.map(r => r.storage_path), 60 * 60);
+    const link = new Map((urls || []).map(u => [u.path, u.signedURL]));
+
+    listEl.innerHTML = '';
+    data.forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'mg';
+      const img = new Image();
+      img.src = link.get(r.storage_path) || ''; img.alt = ''; img.loading = 'lazy';
+      row.appendChild(img);
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'del'; del.textContent = 'delete';
+      del.addEventListener('click', async () => {
+        if(!confirm('Delete this photo for good?')) return;
+        del.disabled = true;
+        await sb.from('photos').delete().eq('id', r.id);
+        await sb.storage.from('photos').remove([r.storage_path]);
+        row.remove();
+        if(!listEl.children.length) emptyEl.hidden = false;
+        toast('Photo deleted.');
+      });
+      row.appendChild(del);
+      listEl.appendChild(row);
+    });
+  }
+  loadManage();
+})();
+</script>
+</body>
+</html>
