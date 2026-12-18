@@ -89,6 +89,21 @@
   }
   button:active{ background:var(--rose-600); }
   button:disabled{ opacity:.6; }
+  .photo{
+    display:block;
+    margin:0 0 14px;
+    padding:12px;
+    border:1.5px dashed var(--blush-300);
+    border-radius:16px;
+    background:#fff;
+    color:var(--wine-700);
+    font-size:14px;
+    text-align:center;
+    cursor:pointer;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
   .status{
     margin:14px 0 0;
     min-height:20px;
@@ -108,6 +123,8 @@
   <form id="writeForm">
     <textarea id="writeText" rows="6" maxlength="2000" required placeholder="write anything…"></textarea>
     <p class="count"><span id="writeCount">0</span> / 2000</p>
+    <label class="photo" for="writeFile" id="fileLabel">+ add a photo (optional)</label>
+    <input type="file" id="writeFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
     <button type="submit" id="writeBtn">send ♥</button>
     <p class="status" id="writeStatus" role="status"></p>
   </form>
@@ -127,6 +144,15 @@
   const btn    = document.getElementById('writeBtn');
   const status = document.getElementById('writeStatus');
   const count  = document.getElementById('writeCount');
+  const file   = document.getElementById('writeFile');
+  const fileLabel = document.getElementById('fileLabel');
+  const MAX_BYTES = 5 * 1024 * 1024; // 5 MB, matches the bucket limit
+
+  file.addEventListener('change', () => {
+    fileLabel.textContent = file.files[0]
+      ? '📷 ' + file.files[0].name
+      : '+ add a photo (optional)';
+  });
 
   function setStatus(msg, kind){
     status.textContent = msg;
@@ -148,10 +174,32 @@
     const body = text.value.trim();
     if (!body) return;
 
+    const pic = file.files[0];
+    if (pic && pic.size > MAX_BYTES) {
+      setStatus('photo is too big (max 5 MB)', 'err');
+      return;
+    }
+
     btn.disabled = true;
     setStatus('sending…');
 
     try {
+      let image_path = null;
+
+      if (pic) {
+        const ext = (pic.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        image_path = crypto.randomUUID() + '.' + ext;
+        const up = await fetch(SUPABASE_URL + '/storage/v1/object/uploads/' + image_path, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Content-Type': pic.type || 'application/octet-stream'
+          },
+          body: pic
+        });
+        if (!up.ok) throw new Error('upload HTTP ' + up.status);
+      }
+
       const res = await fetch(SUPABASE_URL + '/rest/v1/messages', {
         method: 'POST',
         headers: {
@@ -159,11 +207,13 @@
           'Content-Type': 'application/json',
           'Prefer': 'return=minimal'
         },
-        body: JSON.stringify({ body })
+        body: JSON.stringify({ body, image_path })
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
 
       text.value = '';
+      file.value = '';
+      fileLabel.textContent = '+ add a photo (optional)';
       count.textContent = '0';
       setStatus('sent ♥', 'ok');
     } catch (err) {
