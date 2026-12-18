@@ -238,6 +238,7 @@
     barFill.style.width = '0%';
 
     let ok = 0, failed = 0;
+        let lastErr = '';
     for(let i = 0; i < items.length; i++){
       const it = items[i];
       if(it.state === 'done') continue;
@@ -247,12 +248,16 @@
       const path = `${Date.now()}-${i}${(it.file.name.match(/\.[a-z0-9]+$/i) || [''])[0].toLowerCase()}`;
       const up = await sb.storage.from('photos').upload(path, it.file, { contentType: it.file.type });
       if(up.error){
+        console.error('STORAGE UPLOAD ERROR:', up.error);
+        lastErr = 'storage: ' + up.error.message;
         it.state = 'error'; failed++; renderThumbs();
         continue;
       }
       const ins = await sb.from('photos')
         .insert({ storage_path: path });
       if(ins.error){
+        console.error('TABLE INSERT ERROR:', ins.error);
+        lastErr = 'table: ' + ins.error.message;
         await sb.storage.from('photos').remove([path]);   // don't leave orphaned files
         it.state = 'error'; failed++; renderThumbs();
         continue;
@@ -269,7 +274,7 @@
       setStatus(`Done — ${ok} photo${ok === 1 ? '' : 's'} added ♥`, 'ok');
       if(!reduce) FXtoast(ok);
     } else if(ok === 0){
-      setStatus('Upload failed — check your connection and try again.', 'bad');
+      setStatus('Upload failed — ' + lastErr, 'bad');
     } else {
       setStatus(`${ok} added, ${failed} failed. The failed ones are still selected — press Upload to retry.`, 'bad');
     }
