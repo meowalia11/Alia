@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>test — write to me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Outfit:wght@400;500;600&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blush-100:#FFF3EC;
+    --blush-200:#FBDCE4;
+    --blush-300:#F3B8C9;
+    --wine-900:#5A2233;
+    --wine-700:#7A3247;
+    --rose-500:#D9436C;
+    --rose-600:#B92F58;
+    --paper:#FFFBF8;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{
+    margin:0;
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+    font-family:'Outfit','Cairo',sans-serif;
+    color:var(--wine-900);
+    background:
+      radial-gradient(circle at 15% 10%, var(--blush-200), transparent 55%),
+      radial-gradient(circle at 90% 85%, var(--blush-300), transparent 50%),
+      var(--blush-100);
+  }
+  .card{
+    width:100%;
+    max-width:420px;
+    background:var(--paper);
+    border:1.5px solid var(--blush-300);
+    border-radius:24px;
+    padding:24px 20px;
+    box-shadow:0 18px 36px -22px rgba(90,34,51,.45);
+  }
+  .eyebrow{
+    margin:0 0 6px;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--wine-700);
+    text-align:center;
+  }
+  h1{
+    margin:0 0 18px;
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:28px;
+    text-align:center;
+  }
+  textarea{
+    width:100%;
+    padding:14px;
+    border-radius:16px;
+    border:1.5px solid var(--blush-300);
+    background:#fff;
+    color:var(--wine-900);
+    font:400 16px 'Outfit','Cairo',sans-serif;
+    resize:none;
+    outline:none;
+  }
+  textarea:focus{ border-color:var(--rose-500); }
+  .count{
+    margin:6px 4px 14px;
+    font-size:12px;
+    text-align:right;
+    color:var(--wine-700);
+    opacity:.7;
+  }
+  button{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:999px;
+    background:var(--rose-500);
+    color:#fff;
+    font:600 16px 'Outfit',sans-serif;
+  }
+  button:active{ background:var(--rose-600); }
+  button:disabled{ opacity:.6; }
+  .status{
+    margin:14px 0 0;
+    min-height:20px;
+    text-align:center;
+    font-size:14px;
+  }
+  .status.ok{ color:#2E7D4F; }
+  .status.err{ color:var(--rose-600); }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <p class="eyebrow">write to me</p>
+  <h1>Say anything</h1>
+
+  <form id="writeForm">
+    <textarea id="writeText" rows="6" maxlength="2000" required placeholder="write anything…"></textarea>
+    <p class="count"><span id="writeCount">0</span> / 2000</p>
+    <button type="submit" id="writeBtn">send ♥</button>
+    <p class="status" id="writeStatus" role="status"></p>
+  </form>
+</main>
+
+<script>
+  /* ============================================================
+     EDIT ME — paste your two values from Supabase:
+     "Project URL" and the "Publishable key" (sb_publishable_...).
+     (Never put the Secret key sb_secret_... here.)
+     ============================================================ */
+  const SUPABASE_URL = 'https://npszsaagwtzxyifiobib.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_ewy4wgagfpkXRmCtJMWsjw_pCy5o1jI';
+
+  const form   = document.getElementById('writeForm');
+  const text   = document.getElementById('writeText');
+  const btn    = document.getElementById('writeBtn');
+  const status = document.getElementById('writeStatus');
+  const count  = document.getElementById('writeCount');
+
+  function setStatus(msg, kind){
+    status.textContent = msg;
+    status.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  text.addEventListener('input', () => {
+    count.textContent = text.value.length;
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (SUPABASE_URL.includes('YOUR-PROJECT') || SUPABASE_KEY.includes('YOUR-')) {
+      setStatus('Fill in SUPABASE_URL and SUPABASE_KEY first.', 'err');
+      return;
+    }
+
+    const body = text.value.trim();
+    if (!body) return;
+
+    btn.disabled = true;
+    setStatus('sending…');
+
+    try {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/messages', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ body })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      text.value = '';
+      count.textContent = '0';
+      setStatus('sent ♥', 'ok');
+    } catch (err) {
+      console.error(err);
+      setStatus("didn't send, try again", 'err');
+    }
+
+    btn.disabled = false;
+  });
+</script>
+
+</body>
+</html>
