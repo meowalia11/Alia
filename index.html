@@ -2274,36 +2274,6 @@ loadDbPromises();
     if(o) FX.buzz(o.classList.contains('wrong') ? [20,40,20] : 12);
   });
 })();
-  (async function debugPromises(){
-  console.log('--- DEBUG START ---');
-  console.log('window.sb:', window.sb);
-  console.log('window.supabaseClient:', window.supabaseClient);
-
-  if(!window.supabaseClient){
-    console.error('❌ supabaseClient مش متعرّف! db.js مش شغال صح');
-    return;
-  }
-
-  // 1) جرّب تقرأ من الجدول
-  console.log('--- trying SELECT ---');
-  const { data: rows, error: selErr } = await window.supabaseClient
-    .from('promises')
-    .select('*');
-  console.log('SELECT result:', rows);
-  console.log('SELECT error:', selErr);
-
-  // 2) جرّب تعمل insert
-  console.log('--- trying INSERT ---');
-  const { data: ins, error: insErr } = await window.supabaseClient
-    .from('promises')
-    .insert({ text: 'debug test ' + Date.now() })
-    .select('*')
-    .single();
-  console.log('INSERT result:', ins);
-  console.log('INSERT error:', insErr);
-
-  console.log('--- DEBUG END ---');
-})();
 </script>
   
 </body>
