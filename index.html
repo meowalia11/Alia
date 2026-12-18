@@ -1812,14 +1812,21 @@ function renderPromise(text, opts = {}) {
 // --- static promises from CONFIG (no id → local-only) ---
 CONFIG.promises.forEach((text) => renderPromise(text));
 
-// --- load DB promises ---
+// --- load DB promises (only AFTER login, otherwise RLS returns nothing) ---
+let promisesLoadToken = 0;
+function clearDbPromises() {
+  promisesList.querySelectorAll('.promise-item[data-id]').forEach((el) => el.remove());
+}
 async function loadDbPromises() {
   if (!window.supabaseClient) return;
+  const token = ++promisesLoadToken;
   const { data, error } = await window.supabaseClient
     .from('promises')
     .select('id, text, done')
     .order('created_at', { ascending: true });
-  if (error) { console.warn('promises load failed', error); return; }
+  if (token !== promisesLoadToken) return;   // a newer load started
+  if (error) { console.error('promises load failed', error); return; }
+  clearDbPromises();
   data.forEach((row) => renderPromise(row.text, { id: row.id, done: row.done }));
 }
 
@@ -1831,9 +1838,10 @@ promiseForm.addEventListener('submit', async (e) => {
 
   promiseAddBtn.disabled = true;
   try {
-    // optimistic: render immediately
     let rowId = null;
     if (window.supabaseClient) {
+      const { data: sess } = await window.supabaseClient.auth.getSession();
+      if (!sess.session) throw new Error('not logged in');
       const { data, error } = await window.supabaseClient
         .from('promises')
         .insert({ text })
@@ -1847,17 +1855,19 @@ promiseForm.addEventListener('submit', async (e) => {
     FX.buzz(15);
     FX.confetti(30, { x: innerWidth / 2, y: innerHeight * 0.7 });
   } catch (err) {
-    console.warn('promise add failed', err);
-    // still render locally so the tap doesn't feel dead
-    renderPromise(text);
-    promiseInput.value = '';
+    console.error('promise add failed', err);
+    alert('مقدرتش أحفظها: ' + (err.message || err));
   } finally {
     promiseAddBtn.disabled = false;
     promiseInput.focus();
   }
 });
 
-loadDbPromises();
+if (window.supabaseClient) {
+  window.supabaseClient.auth.onAuthStateChange((_e, session) => {
+    if (session) loadDbPromises(); else { promisesLoadToken++; clearDbPromises(); }
+  });
+}
 
   // ---- random pic gallery ----
   const galleryGrid = document.getElementById('galleryGrid');
@@ -2275,6 +2285,5 @@ loadDbPromises();
   });
 })();
 </script>
-  
 </body>
 </html>
