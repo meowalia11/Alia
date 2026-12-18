@@ -710,7 +710,42 @@
     font-size:13px;
     cursor:pointer;
   }
-
+.promise-add{
+  width:100%; max-width:380px;
+  display:flex; gap:8px;
+  margin-top:14px;
+}
+.promise-add-input{
+  flex:1 1 auto;
+  min-width:0;
+  padding:12px 14px;
+  border-radius:14px;
+  border:1.5px solid var(--blush-300);
+  background:var(--paper);
+  font-family:'Outfit','Cairo',sans-serif;
+  font-size:16px;            /* 16px stops iOS zoom on focus */
+  color:var(--wine-900);
+  -webkit-appearance:none;
+  appearance:none;
+}
+.promise-add-input:focus{
+  outline:none;
+  border-color:var(--rose-500);
+}
+.promise-add-btn{
+  flex:0 0 auto;
+  padding:12px 18px;
+  border:none;
+  border-radius:14px;
+  background:var(--rose-500);
+  color:var(--rose-050);
+  font-family:'Outfit','Cairo',sans-serif;
+  font-weight:600;
+  font-size:13.5px;
+  cursor:pointer;
+}
+.promise-add-btn:active{ transform:scale(0.97); }
+.promise-add-btn:disabled{ opacity:0.55; }
   /* ---- quiz ---- */
   .quiz-card{
     background:var(--paper);
@@ -1110,6 +1145,17 @@
   <p class="eyebrow">looking ahead</p>
   <h2 id="promisesTitle">Things I want with you</h2>
   <div class="promises" id="promisesList"></div>
+  <form class="promise-add" id="promiseForm" autocomplete="off">
+  <input
+    type="text"
+    class="promise-add-input"
+    id="promiseInput"
+    placeholder="add something you want with me…"
+    maxlength="140"
+    inputmode="text"
+  >
+  <button type="submit" class="promise-add-btn" id="promiseAddBtn">add ♥</button>
+</form>
   <p class="promises-note">tap the ones you're in for too</p>
 </section>
 
@@ -1730,15 +1776,88 @@
     reasonsList.appendChild(card);
   });
 
-  // ---- promises checklist ----
   const promisesList = document.getElementById('promisesList');
-  CONFIG.promises.forEach((text) => {
-    const item = document.createElement('div');
-    item.className = 'promise-item';
-    item.innerHTML = `<span class="promise-check">♥</span><span class="promise-text">${text}</span>`;
-    item.addEventListener('click', () => item.classList.toggle('done'));
-    promisesList.appendChild(item);
+const promiseForm = document.getElementById('promiseForm');
+const promiseInput = document.getElementById('promiseInput');
+const promiseAddBtn = document.getElementById('promiseAddBtn');
+
+// --- shared renderer, used for both CONFIG items and DB rows ---
+function renderPromise(text, opts = {}) {
+  const item = document.createElement('div');
+  item.className = 'promise-item' + (opts.done ? ' done' : '');
+  if (opts.id) item.dataset.id = opts.id;
+
+  item.innerHTML = `
+    <span class="promise-check">♥</span>
+    <span class="promise-text"></span>
+  `;
+  item.querySelector('.promise-text').textContent = text; // textContent = no HTML injection
+
+  item.addEventListener('click', async () => {
+    item.classList.toggle('done');
+    FX.buzz(10);
+    // persist the toggle if this row came from the DB
+    if (item.dataset.id && window.supabaseClient) {
+      await window.supabaseClient
+        .from('promises')
+        .update({ done: item.classList.contains('done') })
+        .eq('id', item.dataset.id);
+    }
   });
+
+  promisesList.appendChild(item);
+  return item;
+}
+
+// --- static promises from CONFIG (no id → local-only) ---
+CONFIG.promises.forEach((text) => renderPromise(text));
+
+// --- load DB promises ---
+async function loadDbPromises() {
+  if (!window.supabaseClient) return;
+  const { data, error } = await window.supabaseClient
+    .from('promises')
+    .select('id, text, done')
+    .order('created_at', { ascending: true });
+  if (error) { console.warn('promises load failed', error); return; }
+  data.forEach((row) => renderPromise(row.text, { id: row.id, done: row.done }));
+}
+
+// --- add a new promise ---
+promiseForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = promiseInput.value.trim();
+  if (!text) return;
+
+  promiseAddBtn.disabled = true;
+  try {
+    // optimistic: render immediately
+    let rowId = null;
+    if (window.supabaseClient) {
+      const { data, error } = await window.supabaseClient
+        .from('promises')
+        .insert({ text })
+        .select('id')
+        .single();
+      if (error) throw error;
+      rowId = data.id;
+    }
+    renderPromise(text, { id: rowId });
+    promiseInput.value = '';
+    FX.buzz(15);
+    FX.confetti(30, { x: innerWidth / 2, y: innerHeight * 0.7 });
+  } catch (err) {
+    console.warn('promise add failed', err);
+    // still render locally so the tap doesn't feel dead
+    renderPromise(text);
+    promiseInput.value = '';
+  } finally {
+    promiseAddBtn.disabled = false;
+    promiseInput.focus();
+  }
+});
+
+loadDbPromises();
 
   // ---- random pic gallery ----
   const galleryGrid = document.getElementById('galleryGrid');
