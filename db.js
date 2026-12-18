@@ -4,18 +4,22 @@
   const SUPABASE_KEY = 'sb_publishable_ewy4wgagfpkXRmCtJMWsjw_pCy5o1jI';
   const FAKE_DOMAIN  = '@alia-site.com';
 
-// Reload = log out: wipe any saved session before the client reads it
-const navType = (performance.getEntriesByType('navigation')[0] || {}).type;
-if (navType === 'reload') {
-  Object.keys(sessionStorage)
-    .filter(k => k.startsWith('sb-'))
-    .forEach(k => sessionStorage.removeItem(k));
-}
+  // Reload = log out: wipe any saved session before the client reads it
+  const navType = (performance.getEntriesByType('navigation')[0] || {}).type;
+  if (navType === 'reload') {
+    Object.keys(sessionStorage)
+      .filter(k => k.startsWith('sb-'))
+      .forEach(k => sessionStorage.removeItem(k));
+  }
 
-// Session lives in sessionStorage: it is erased when the tab/browser is closed
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { storage: window.sessionStorage }
-});  window.sb = sb;
+  // Session lives in sessionStorage: it is erased when the tab/browser is closed
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { storage: window.sessionStorage }
+  });
+
+  // Expose the working client under both names
+  window.sb = sb;
+  window.supabaseClient = sb;   // ← ده اللي كان مكسور قبل كده
 
   const root = document.documentElement;
   root.classList.add('gate-locked');            // hides the page before it even renders
