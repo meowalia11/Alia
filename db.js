@@ -4,9 +4,12 @@
   const SUPABASE_KEY = 'sb_publishable_ewy4wgagfpkXRmCtJMWsjw_pCy5o1jI';
   const FAKE_DOMAIN  = '@alia-site.com';
 
-  // Reload = log out: wipe any saved session before the client reads it
+  // Reload = log out, EXCEPT when the in-page refresh button was used
+  const KEEP_KEY = 'keep-session-once';
+  const keepSession = sessionStorage.getItem(KEEP_KEY) === '1';
+  sessionStorage.removeItem(KEEP_KEY);              // the flag works only once
   const navType = (performance.getEntriesByType('navigation')[0] || {}).type;
-  if (navType === 'reload') {
+  if (navType === 'reload' && !keepSession) {
     Object.keys(sessionStorage)
       .filter(k => k.startsWith('sb-'))
       .forEach(k => sessionStorage.removeItem(k));
@@ -56,6 +59,13 @@
       padding:6px 12px; border-radius:999px; border:1.5px solid #F3B8C9; background:#FFFBF8;
       color:#7A3247; font:500 11.5px 'Outfit',sans-serif; opacity:.7; cursor:pointer;
     }
+          #gate-refresh{
+      position:fixed; bottom:calc(12px + env(safe-area-inset-bottom,0px)); right:12px; z-index:60;
+      width:34px; height:34px; padding:0; border-radius:50%; border:1.5px solid #F3B8C9; background:#FFFBF8;
+      color:#7A3247; font:600 16px/1 'Outfit',sans-serif; opacity:.7; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+    }
+    #gate-refresh:active{ transform:scale(.92); }
   `;
   document.head.appendChild(css);
 
@@ -95,14 +105,27 @@
     b.addEventListener('click', () => sb.auth.signOut());
     document.body.appendChild(b);
   }
+    function addRefresh() {
+    if (document.getElementById('gate-refresh')) return;
+    const b = document.createElement('button');
+    b.id = 'gate-refresh'; b.type = 'button'; b.textContent = '↻';
+    b.setAttribute('aria-label', 'refresh page');
+    b.addEventListener('click', () => {
+      try { sessionStorage.setItem(KEEP_KEY, '1'); } catch (e) {}
+      location.reload();
+    });
+    document.body.appendChild(b);
+  }
 
-  function render(session) {
+    function render(session) {
     if (session) {
       root.classList.remove('gate-locked');
       if (gate) { gate.remove(); gate = null; }
       addLogout();
+      addRefresh();
     } else {
       document.getElementById('gate-out')?.remove();
+      document.getElementById('gate-refresh')?.remove();
       root.classList.add('gate-locked');
       buildGate();
     }
