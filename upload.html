@@ -300,7 +300,7 @@
     }
     emptyEl.hidden = true;
     const { data: urls } = await sb.storage.from('photos').createSignedUrls(data.map(r => r.storage_path), 60 * 60);
-    const link = new Map((urls || []).map(u => [u.path, u.signedURL]));
+        const link = new Map((urls || []).map(u => [u.path, u.signedUrl]));
 
     listEl.innerHTML = '';
     data.forEach(r => {
