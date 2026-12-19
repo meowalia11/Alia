@@ -655,7 +655,6 @@
       return;
     }
         const link = new Map(urls.map(u => [u.path, u.signedUrl]));
-    console.log('SIGNED URLS:', JSON.stringify(urls, null, 2));
     const list = data
       .map(r => ({
         id: r.id,
